@@ -8,8 +8,9 @@ import { BOOKS, BOOK_IDS, isBook } from "@/lib/books";
 // addresses (/library) and Jay's (/jay/library) onto these pages.
 type Props = { params: Promise<{ book: string }> };
 
-export const dynamicParams = false;
-
+// Both books are built ahead of time. Pages not built then (a recipe saved since the last deploy)
+// are made when first opened, so dynamicParams stays on: setting it false here would apply to every
+// page below and turn new recipes into 404s. Unknown books still 404 (notFound below).
 export function generateStaticParams() {
   return BOOK_IDS.map((book) => ({ book }));
 }
