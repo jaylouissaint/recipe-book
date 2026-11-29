@@ -7,7 +7,7 @@ import { addGroceries, checkGrocery, clearGroceries } from "@/app/actions";
 import type { GroceryItem } from "@/lib/groceries";
 import { publicFileUrl } from "@/lib/storage";
 import { useUnlocked } from "../EditOnly";
-import { CartIcon } from "../Icons";
+import { CartIcon, CloseIcon, PlusIcon } from "../Icons";
 import { useOnline } from "../Offline";
 import { useBook } from "../BookContext";
 
@@ -43,6 +43,7 @@ export default function GroceryList({ initial }: { initial: GroceryItem[] }) {
   const [items, setItems] = useState(initial);
   const [grouped, setGrouped] = useState(false);
   const [text, setText] = useState("");
+  const [adding, setAdding] = useState(false); // the "Add an item" field is open
   const [error, setError] = useState("");
   const [busy, startBusy] = useTransition();
   const [waiting, setWaiting] = useState(0);
@@ -97,6 +98,7 @@ export default function GroceryList({ initial }: { initial: GroceryItem[] }) {
 
   function toggle(item: GroceryItem) {
     if (!unlocked) return;
+    setError("");
     const checked = !item.checked;
     setItems((list) => list.map((i) => (i.id === item.id ? { ...i, checked } : i)));
     if (!navigator.onLine) return remember(item.id, checked);
@@ -143,22 +145,32 @@ export default function GroceryList({ initial }: { initial: GroceryItem[] }) {
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-serif text-[2.6rem] leading-none md:text-5xl">Groceries</h1>
-        {unlocked && items.length > 0 && (
-          <div className="flex gap-5 text-[15px] font-semibold text-accent">
-            <button type="button" onClick={() => clear(true)} disabled={busy || !anyChecked} className="disabled:opacity-40">
-              Clear checked
-            </button>
-            <button type="button" onClick={() => clear(false)} disabled={busy}>
-              Clear all
-            </button>
+      {/* Heading with its actions at the top right; on phones they drop below it. */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-serif text-4xl leading-none md:text-5xl">Groceries</h1>
+        {unlocked && (
+          <div className="panel-actions gap-x-6 text-body font-semibold text-accent">
+            {items.length > 0 && (
+              <>
+                <button type="button" onClick={() => clear(true)} disabled={busy || !anyChecked} className="whitespace-nowrap disabled:opacity-40">
+                  Clear Checked
+                </button>
+                <button type="button" onClick={() => clear(false)} disabled={busy} className="whitespace-nowrap">
+                  Clear All
+                </button>
+              </>
+            )}
+            {!adding && (
+              <button type="button" onClick={() => setAdding(true)} className="btn btn-primary">
+                + Add Item
+              </button>
+            )}
           </div>
         )}
       </div>
 
       {!unlocked && (
-        <p className="mb-4 rounded-2xl bg-field px-4 py-3 text-[15px]">
+        <p className="mb-4 rounded-inner bg-field px-4 py-3 text-body">
           This is the list read-only.{" "}
           <Link href={path("/settings")} className="font-semibold text-accent underline underline-offset-4">
             Unlock in Settings
@@ -167,8 +179,8 @@ export default function GroceryList({ initial }: { initial: GroceryItem[] }) {
         </p>
       )}
 
-      {unlocked && (
-        <form onSubmit={add} className="mb-4 flex items-center gap-2 rounded-full bg-surface pr-2 pl-5 shadow-card focus-within:ring-2 focus-within:ring-accent">
+      {unlocked && adding && (
+        <form onSubmit={add} className="slide-in mb-4 flex items-center gap-2 rounded-full bg-surface pr-2 pl-6 shadow-card focus-within:ring-2 focus-within:ring-accent">
           <label className="sr-only" htmlFor="grocery-add">
             Add an item
           </label>
@@ -178,49 +190,62 @@ export default function GroceryList({ initial }: { initial: GroceryItem[] }) {
             onChange={(e) => setText(e.target.value)}
             placeholder="Add an item, e.g. 1 dozen eggs"
             autoComplete="off"
-            className="h-14 min-w-0 flex-1 bg-transparent font-hand text-xl text-ink outline-none placeholder:font-sans placeholder:text-[15px] placeholder:text-muted"
+            autoFocus
+            className="h-14 min-w-0 flex-1 bg-transparent font-hand text-xl text-ink outline-none placeholder:font-sans placeholder:text-body placeholder:text-muted"
           />
           <button
             type="submit"
             disabled={busy || !text.trim()}
             aria-label="Add to the list"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-2xl leading-none text-white disabled:opacity-40"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-white disabled:opacity-40"
           >
-            +
+            <PlusIcon className="size-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (text.trim() && !confirm("Discard the item you typed?")) return;
+              setText("");
+              setAdding(false);
+            }}
+            aria-label="Close"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-field"
+          >
+            <CloseIcon className="size-5" />
           </button>
         </form>
       )}
 
       {waiting > 0 && (
-        <p role="status" className="mb-4 rounded-2xl bg-field px-4 py-3 text-[15px]">
+        <p role="status" className="mb-4 rounded-inner bg-field px-4 py-3 text-body">
           {waiting} check-off{waiting === 1 ? "" : "s"} saved on this device, sent when you’re back online.
         </p>
       )}
 
       {error && (
-        <p role="alert" className="mb-4 rounded-2xl bg-field px-4 py-3 text-[15px] text-cover">
+        <p role="alert" className="mb-4 rounded-inner bg-field px-4 py-3 text-body text-cover">
           {error}
         </p>
       )}
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center rounded-[20px] bg-surface px-6 py-12 text-center shadow-card">
+        <div className="flex flex-col items-center rounded-card bg-surface px-6 py-12 text-center shadow-card">
           <CartIcon className="size-10 text-muted" />
           <p className="mt-4 font-hand text-2xl text-ink">your list is empty</p>
-          <p className="mt-2 max-w-sm text-[15px] text-muted">
+          <p className="mt-2 max-w-sm text-body text-muted">
             “Add to Groceries” on any recipe puts its ingredients here, ready to check off at the store.
           </p>
         </div>
       ) : (
         <>
-          <label className="mb-3 flex w-fit cursor-pointer items-center gap-2 text-[14px] text-muted">
+          <label className="mb-3 flex w-fit cursor-pointer items-center gap-2 text-sm text-muted">
             <input type="checkbox" checked={grouped} onChange={(e) => setGroupedSaved(e.target.checked)} className="size-4 accent-accent" />
             Group by recipe
           </label>
           {sections.map((s) => (
             <section key={s.key} className="mb-6" aria-label={s.title || "Grocery list"}>
               {grouped && (
-                <h2 className="mb-2 text-[12px] font-semibold tracking-widest text-muted uppercase">
+                <h2 className="mb-2 text-xs font-semibold tracking-widest text-muted uppercase">
                   {s.slug ? <Link href={path(`/recipe/${s.slug}`)} className="hover:underline">{s.title}</Link> : s.title}
                 </h2>
               )}
@@ -242,18 +267,18 @@ export default function GroceryList({ initial }: { initial: GroceryItem[] }) {
 function Row({ item, onToggle, canCheck, showRecipe }: { item: GroceryItem; onToggle: () => void; canCheck: boolean; showRecipe: boolean }) {
   const { path } = useBook();
   return (
-    <div className={`flex items-center gap-3 rounded-[20px] bg-surface py-2 pr-2 pl-4 shadow-card ${item.checked ? "opacity-60" : ""}`}>
+    <div className={`flex items-center gap-3 rounded-card bg-surface py-2 pr-2 pl-4 shadow-card`}>
       <label className={`flex min-h-12 flex-1 items-center gap-3 ${canCheck ? "cursor-pointer" : ""}`}>
         <input type="checkbox" checked={item.checked} onChange={onToggle} disabled={!canCheck} className="size-5 shrink-0 accent-accent" />
-        <span className={`font-hand text-xl text-ink ${item.checked ? "line-through decoration-ink/50" : ""}`}>{item.text}</span>
+        <span className={`font-hand text-xl ${item.checked ? "text-muted line-through" : "text-ink"}`}>{item.text}</span>
       </label>
       {showRecipe && item.recipe && (
         <Link href={path(`/recipe/${item.recipe.slug}`)} title={item.recipe.title} aria-label={`From ${item.recipe.title}`} className="shrink-0">
           {item.recipe.photoPath ? (
             // eslint-disable-next-line @next/next/no-img-element -- Supabase public URLs, shown as is
-            <img src={publicFileUrl("photos", item.recipe.photoPath)} alt="" className="size-10 rounded-xl object-cover" />
+            <img src={publicFileUrl("photos", item.recipe.photoPath)} alt="" className="size-10 rounded-inner object-cover" />
           ) : (
-            <span className="flex size-10 items-center justify-center rounded-xl bg-field font-hand text-xl text-ink">
+            <span className="flex size-10 items-center justify-center rounded-inner bg-field font-hand text-xl text-ink">
               {item.recipe.title.trim().charAt(0).toUpperCase()}
             </span>
           )}

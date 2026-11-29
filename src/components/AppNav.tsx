@@ -60,7 +60,7 @@ export default function AppNav() {
                     href={link(item.href)}
                     onClick={tap(item.href)}
                     aria-current={active ? "page" : undefined}
-                    className={`block rounded-full px-5 py-2 text-[15px] ${
+                    className={`block rounded-full px-6 py-2 text-body ${
                       active ? "bg-surface font-semibold text-accent shadow-sm" : "text-fg hover:text-accent"
                     }`}
                   >
@@ -97,7 +97,7 @@ export default function AppNav() {
               href={link(item.href)}
               onClick={tap(item.href)}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] ${
+              className={`flex items-center gap-3 rounded-inner px-3 py-3 text-body ${
                 active ? "bg-field font-semibold text-accent" : "text-muted hover:bg-field hover:text-fg"
               }`}
             >
@@ -123,7 +123,7 @@ export default function AppNav() {
                   href={link(item.href)}
                   onClick={tap(item.href)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-0.5 px-4 pt-2.5 pb-1 text-[11px] ${
+                  className={`flex flex-col items-center gap-1 px-4 pt-3 pb-1 text-xs ${
                     active ? "font-semibold text-accent" : "text-muted"
                   }`}
                 >

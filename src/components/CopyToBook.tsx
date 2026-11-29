@@ -29,8 +29,8 @@ function CopyTo({ from, to, recipeId }: { from: BookId; to: BookId; recipeId: st
 
   if (result && "slug" in result) {
     return (
-      <Link href={bookPath(to, `/recipe/${result.slug}`)} className="block px-4 py-3 text-[15px] font-semibold text-accent hover:bg-field">
-        Copied: open it in {name}
+      <Link href={bookPath(to, `/recipe/${result.slug}`)} className="block px-4 py-3 text-body font-semibold text-accent hover:bg-field">
+        Copied: Open It in {name}
       </Link>
     );
   }
@@ -45,12 +45,12 @@ function CopyTo({ from, to, recipeId }: { from: BookId; to: BookId; recipeId: st
             setResult(r.ok ? { slug: r.slug } : { error: r.error });
           })
         }
-        className="block w-full px-4 py-3 text-left text-[15px] hover:bg-field disabled:opacity-60"
+        className="block w-full px-4 py-3 text-left text-body hover:bg-field disabled:opacity-60"
       >
         {copying ? "Copying…" : `Copy to ${name}`}
       </button>
       {result && "error" in result && (
-        <p role="alert" className="px-4 pb-3 text-[13px] text-cover">
+        <p role="alert" className="px-4 pb-3 text-sm text-cover">
           {result.error}
         </p>
       )}

@@ -7,6 +7,7 @@ import type { Meal } from "@/lib/plan";
 import type { Recipe } from "@/lib/types";
 import { useUnlocked } from "../EditOnly";
 import GrocerySheet, { type GrocerySection } from "../kitchen/GrocerySheet";
+import { CloseIcon, MinusIcon, PlusIcon } from "../Icons";
 import Thumb from "../Thumb";
 import { useBook } from "../BookContext";
 
@@ -24,7 +25,7 @@ function dayLabel(day: string, i: number) {
   if (i === 0) return "Today";
   if (i === 1) return "Tomorrow";
   const d = new Date(`${day}T12:00:00`);
-  return d.toLocaleDateString(undefined, { weekday: "short", day: "numeric" });
+  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); // "Wed, Nov 26"
 }
 
 // A recipe's ingredients at the planned servings.
@@ -53,11 +54,11 @@ export default function WeekPlan({ meals: initial, recipes }: { meals: Meal[] | 
 
   if (initial === null) {
     return (
-      <section aria-labelledby="week" className="rounded-[20px] bg-surface p-5 shadow-card">
+      <section aria-labelledby="week" className="rounded-card bg-surface p-6 shadow-card">
         <h2 id="week" className="text-2xl font-medium">
           This week
         </h2>
-        <p className="mt-2 text-[15px] text-muted">Planning the week needs a one-time database update (migration 002). See docs/HANDOFF.md.</p>
+        <p className="mt-2 text-body text-muted">Planning the week needs a one-time database update (migration 002). See docs/HANDOFF.md.</p>
       </section>
     );
   }
@@ -100,25 +101,25 @@ export default function WeekPlan({ meals: initial, recipes }: { meals: Meal[] | 
               groceryDialog.current?.showModal();
             }}
             aria-label="Add the week to Groceries"
-            className="shrink-0 rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-white md:px-5 md:py-2.5 md:text-[15px]"
+            className="btn btn-primary"
           >
             {/* Short on phones, where the heading and button share a narrow row */}
             <span className="md:hidden">+ Groceries</span>
-            <span className="hidden md:inline">Add the week to Groceries</span>
+            <span className="hidden md:inline">Add the Week to Groceries</span>
           </button>
         )}
       </div>
       {error && (
-        <p role="alert" className="mb-3 rounded-2xl bg-field px-4 py-2 text-[14px] text-cover">
+        <p role="alert" className="mb-3 rounded-inner bg-field px-4 py-2 text-sm text-cover">
           {error}
         </p>
       )}
-      <ol className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 md:-mx-8 md:scroll-px-8 md:px-8">
+      <ol data-scroll-row className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 md:-mx-8 md:scroll-px-8 md:px-8">
         {days.map((day, i) => {
           const today = meals.filter((m) => m.day === day);
           return (
-            <li key={day} className="flex w-44 shrink-0 snap-start flex-col rounded-[20px] bg-surface p-3 shadow-card md:w-56 md:p-4">
-              <h3 className={`text-[13px] font-semibold tracking-widest uppercase ${i === 0 ? "text-accent" : "text-muted"}`}>{dayLabel(day, i)}</h3>
+            <li key={day} className="flex w-44 shrink-0 snap-start flex-col rounded-card bg-surface p-3 shadow-card md:w-56 md:p-4">
+              <h3 className={`text-sm font-semibold tracking-widest whitespace-nowrap uppercase tabular-nums ${i === 0 ? "text-accent" : "text-muted"}`}>{dayLabel(day, i)}</h3>
               <ul className="mt-2 flex-1 space-y-2">
                 {today.map((m) => {
                   const r = m.recipeId ? byId.get(m.recipeId) : undefined;
@@ -129,29 +130,29 @@ export default function WeekPlan({ meals: initial, recipes }: { meals: Meal[] | 
                           <Thumb recipe={r} className="size-10 shrink-0" />
                           <span className="min-w-0">
                             <span className="block truncate font-hand text-lg leading-6 text-ink">{r.title}</span>
-                            {m.servings && <span className="block text-[12px] text-muted">serves {m.servings}</span>}
+                            {m.servings && <span className="block text-xs whitespace-nowrap text-muted tabular-nums">serves {m.servings}</span>}
                           </span>
                         </Link>
                       ) : (
-                        <span className="min-w-0 flex-1 truncate font-hand text-lg text-ink/80">{m.note || "a recipe that was deleted"}</span>
+                        <span className="min-w-0 flex-1 truncate font-hand text-lg text-ink">{m.note || "a recipe that was deleted"}</span>
                       )}
                       {unlocked && (
                         <button
                           type="button"
                           onClick={() => remove(m)}
                           aria-label={`Remove ${r?.title ?? m.note} from ${dayLabel(day, i)}`}
-                          className="shrink-0 rounded-full p-1.5 text-lg leading-none text-muted hover:bg-field"
+                          className="shrink-0 rounded-full p-2 text-muted hover:bg-field"
                         >
-                          ×
+                          <CloseIcon className="size-4" />
                         </button>
                       )}
                     </li>
                   );
                 })}
-                {today.length === 0 && <li className="font-hand text-lg text-muted/70">nothing yet</li>}
+                {today.length === 0 && <li className="font-hand text-lg text-muted">nothing yet</li>}
               </ul>
               {unlocked && (
-                <button type="button" onClick={() => openAdd(day)} className="mt-3 self-start text-[14px] font-semibold text-accent">
+                <button type="button" onClick={() => openAdd(day)} className="mt-3 self-start text-sm font-semibold text-accent">
                   + Add
                 </button>
               )}
@@ -165,7 +166,7 @@ export default function WeekPlan({ meals: initial, recipes }: { meals: Meal[] | 
         onClick={(e) => e.target === addDialog.current && addDialog.current.close()}
         onClose={() => setAdding(null)}
         aria-label="Add a meal"
-        className="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-lg rounded-t-[28px] bg-surface p-0 text-fg backdrop:bg-black/30 md:mb-auto md:rounded-[28px]"
+        className="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-lg rounded-t-sheet bg-surface p-0 text-fg backdrop:bg-black/30 md:mb-auto md:rounded-sheet"
       >
         {adding && (
           <AddMeal
@@ -173,6 +174,7 @@ export default function WeekPlan({ meals: initial, recipes }: { meals: Meal[] | 
             day={adding}
             label={dayLabel(adding, days.indexOf(adding))}
             recipes={recipes}
+            onCancel={() => addDialog.current?.close()}
             onAdded={(meal) => {
               setMeals((list) => [...list, meal]);
               addDialog.current?.close();
@@ -185,7 +187,7 @@ export default function WeekPlan({ meals: initial, recipes }: { meals: Meal[] | 
         ref={groceryDialog}
         onClick={(e) => e.target === groceryDialog.current && groceryDialog.current.close()}
         aria-label="Add the week to Groceries"
-        className="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-lg rounded-t-[28px] bg-surface p-0 text-fg backdrop:bg-black/30 md:mb-auto md:rounded-[28px]"
+        className="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-lg rounded-t-sheet bg-surface p-0 text-fg backdrop:bg-black/30 md:mb-auto md:rounded-sheet"
       >
         {sheet > 0 && <GrocerySheet key={sheet} heading="The week’s groceries" sections={sections} close={() => groceryDialog.current?.close()} />}
       </dialog>
@@ -194,11 +196,24 @@ export default function WeekPlan({ meals: initial, recipes }: { meals: Meal[] | 
 }
 
 // Pick a recipe (and how many it should serve) or write a note, for one day.
-function AddMeal({ day, label, recipes, onAdded }: { day: string; label: string; recipes: Recipe[]; onAdded: (meal: Meal) => void }) {
+function AddMeal({
+  day,
+  label,
+  recipes,
+  onAdded,
+  onCancel,
+}: {
+  day: string;
+  label: string;
+  recipes: Recipe[];
+  onAdded: (meal: Meal) => void;
+  onCancel: () => void;
+}) {
   const [query, setQuery] = useState("");
   const { id: book } = useBook();
   const [picked, setPicked] = useState<Recipe | null>(null);
   const [servings, setServings] = useState<number | null>(null);
+  const [noting, setNoting] = useState(false);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [saving, startSaving] = useTransition();
@@ -215,57 +230,122 @@ function AddMeal({ day, label, recipes, onAdded }: { day: string; label: string;
     });
   }
 
+  function cancel() {
+    if (note.trim() && !confirm("Discard the note you wrote?")) return;
+    onCancel();
+  }
+
   return (
     <div className="flex max-h-[85dvh] flex-col">
       <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-divider" />
-      <h2 className="px-6 pt-4 font-serif text-3xl">Add to {label}</h2>
+      {/* Heading with its actions at the top right; on phones they drop below it. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-4">
+        <h2 className="font-serif text-3xl">Add to {label}</h2>
+        <div className="panel-actions">
+          <button type="button" onClick={cancel} className="btn btn-secondary">
+            Cancel
+          </button>
+          {noting ? (
+            <button type="submit" form="meal-note" disabled={saving || !note.trim()} aria-busy={saving} className="btn btn-primary">
+              {saving ? "Adding…" : "Add Note"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!picked || saving}
+              aria-busy={saving}
+              onClick={() => picked && save({ recipeId: picked.id, servings: servings ?? undefined })}
+              className="btn btn-primary"
+            >
+              {saving ? "Adding…" : "Add Meal"}
+            </button>
+          )}
+        </div>
+      </div>
+      {error && (
+        <p role="alert" className="mx-6 mt-3 rounded-inner bg-field px-4 py-3 text-sm text-cover">
+          {error}
+        </p>
+      )}
 
       {picked ? (
-        <div className="px-6 py-4">
+        <div className="px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="flex items-center gap-3">
             <Thumb recipe={picked} className="size-14 shrink-0" />
             <p className="min-w-0 flex-1 font-hand text-2xl text-ink">{picked.title}</p>
-            <button type="button" onClick={() => setPicked(null)} className="text-[14px] text-muted underline underline-offset-4">
+            <button type="button" onClick={() => setPicked(null)} className="text-sm whitespace-nowrap text-muted underline underline-offset-4">
               Change
             </button>
           </div>
           {picked.servings != null && (
-            <div className="mt-5 flex items-center gap-4">
-              <span className="text-[15px]">Serves</span>
+            <div className="mt-6 flex items-center gap-4">
+              <span className="text-body">Serves</span>
               <button
                 type="button"
                 onClick={() => setServings((s) => Math.max(1, (s ?? picked.servings!) - 1))}
                 aria-label="Fewer servings"
-                className="flex size-10 items-center justify-center rounded-full bg-field text-xl"
+                className="flex size-10 items-center justify-center rounded-full bg-field"
               >
-                −
+                <MinusIcon className="size-5" />
               </button>
-              <span className="w-8 text-center font-hand text-2xl text-ink">{servings ?? picked.servings}</span>
+              <span className="w-8 text-center font-hand text-2xl text-ink tabular-nums">{servings ?? picked.servings}</span>
               <button
                 type="button"
                 onClick={() => setServings((s) => Math.min(100, (s ?? picked.servings!) + 1))}
                 aria-label="More servings"
-                className="flex size-10 items-center justify-center rounded-full bg-field text-xl"
+                className="flex size-10 items-center justify-center rounded-full bg-field"
               >
-                +
+                <PlusIcon className="size-5" />
               </button>
             </div>
           )}
           {!picked.ingredientGroups.length && (
-            <p className="mt-4 text-[14px] text-muted">This recipe has no typed ingredients yet, so it won’t add anything to Groceries.</p>
+            <p className="mt-4 text-sm text-muted">This recipe has no typed ingredients yet, so it won’t add anything to Groceries.</p>
           )}
         </div>
+      ) : noting ? (
+        <form
+          id="meal-note"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (note.trim()) save({ note: note.trim() });
+          }}
+          className="slide-in px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+        >
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            autoFocus
+            placeholder="leftovers, eating out…"
+            aria-label="A note for the day"
+            className="h-12 w-full rounded-full bg-field px-4 font-hand text-xl text-ink outline-none placeholder:font-sans placeholder:text-body focus:ring-2 focus:ring-accent/30"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              if (note.trim() && !confirm("Discard the note you wrote?")) return;
+              setNote("");
+              setNoting(false);
+            }}
+            className="mt-3 text-sm font-semibold whitespace-nowrap text-accent"
+          >
+            Pick a Recipe Instead
+          </button>
+        </form>
       ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-3">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Find a recipe"
             aria-label="Find a recipe"
-            className="h-12 w-full rounded-full bg-field px-4 text-[16px] outline-none focus:ring-2 focus:ring-accent/30"
+            className="h-12 w-full rounded-full bg-field px-4 text-base outline-none focus:ring-2 focus:ring-accent/30"
           />
-          <ul className="mt-2 divide-y divide-divider">
+          <button type="button" onClick={() => setNoting(true)} className="mt-3 text-sm font-semibold whitespace-nowrap text-accent">
+            + Add Note
+          </button>
+          <ul className="mt-2 divide-y divide-divider" data-wrap="ok">
             {shown.map((r) => (
               <li key={r.id}>
                 <button
@@ -274,7 +354,7 @@ function AddMeal({ day, label, recipes, onAdded }: { day: string; label: string;
                     setPicked(r);
                     setServings(null);
                   }}
-                  className="flex w-full items-center gap-3 py-2.5 text-left"
+                  className="flex w-full items-center gap-3 py-3 text-left"
                 >
                   <Thumb recipe={r} className="size-10 shrink-0" />
                   <span className="font-hand text-xl text-ink">{r.title}</span>
@@ -283,42 +363,8 @@ function AddMeal({ day, label, recipes, onAdded }: { day: string; label: string;
             ))}
             {shown.length === 0 && <li className="py-4 text-center font-hand text-xl text-muted">nothing matches that</li>}
           </ul>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (note.trim()) save({ note: note.trim() });
-            }}
-            className="mt-4 mb-4 flex items-center gap-2"
-          >
-            <input
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Or a note: leftovers, eating out…"
-              aria-label="A note for the day"
-              className="h-12 min-w-0 flex-1 rounded-full bg-field px-4 font-hand text-xl text-ink outline-none placeholder:font-sans placeholder:text-[15px] focus:ring-2 focus:ring-accent/30"
-            />
-            <button type="submit" disabled={saving || !note.trim()} className="h-12 rounded-full border border-fg/30 px-4 text-[15px] font-semibold disabled:opacity-40">
-              Add note
-            </button>
-          </form>
         </div>
       )}
-
-      <div className="shrink-0 border-t border-divider px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        {error && (
-          <p role="alert" className="mb-3 text-[14px] text-cover">
-            {error}
-          </p>
-        )}
-        <button
-          type="button"
-          disabled={!picked || saving}
-          onClick={() => picked && save({ recipeId: picked.id, servings: servings ?? undefined })}
-          className="h-[52px] w-full rounded-full bg-accent text-[16px] font-semibold text-white disabled:opacity-40"
-        >
-          {saving ? "Adding…" : picked ? `Add to ${label}` : "Pick a recipe"}
-        </button>
-      </div>
     </div>
   );
 }

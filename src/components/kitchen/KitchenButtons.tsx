@@ -27,13 +27,13 @@ export default function KitchenButtons({ recipe }: { recipe: Recipe }) {
             setOpen((n) => n + 1);
             dialog.current?.showModal();
           }}
-          className="h-[52px] flex-1 rounded-full border border-fg/30 text-[16px] font-semibold text-accent"
+          className="btn btn-secondary btn-bar flex-1"
         >
           Add to Groceries
         </button>
         <Link
           href={cookHref}
-          className="flex h-[52px] flex-1 items-center justify-center rounded-full bg-accent text-[16px] font-semibold text-white"
+          className="btn btn-primary btn-bar flex-1"
         >
           Start Cooking
         </Link>
@@ -42,7 +42,7 @@ export default function KitchenButtons({ recipe }: { recipe: Recipe }) {
         ref={dialog}
         onClick={(e) => e.target === dialog.current && dialog.current.close()}
         aria-label="Add to Groceries"
-        className="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-lg rounded-t-[28px] bg-surface p-0 text-fg backdrop:bg-black/30 md:mb-auto md:rounded-[28px]"
+        className="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-lg rounded-t-sheet bg-surface p-0 text-fg backdrop:bg-black/30 md:mb-auto md:rounded-sheet"
       >
         {open > 0 && <GrocerySheet key={open} sections={[{ recipe, factor }]} close={() => dialog.current?.close()} />}
       </dialog>
@@ -67,9 +67,9 @@ export function MarkCooked({ id }: { id: string }) {
           if (r.ok) router.refresh();
         })
       }
-      className="block w-full px-4 py-3 text-left text-[15px] hover:bg-field disabled:opacity-60"
+      className="block w-full px-4 py-3 text-left text-body hover:bg-field disabled:opacity-60"
     >
-      {state || (saving ? "Saving…" : "Mark as cooked")}
+      {state || (saving ? "Saving…" : "Mark as Cooked")}
     </button>
   );
 }

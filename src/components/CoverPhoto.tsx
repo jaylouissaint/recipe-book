@@ -53,23 +53,23 @@ export default function CoverPhoto({
     <div className={`relative ${picture ? "mx-auto mt-2 w-fit max-w-full" : className}`}>
       {picture ? (
         // eslint-disable-next-line @next/next/no-img-element -- Supabase public URLs and local previews, shown as is
-        <img src={picture} alt="" className="block h-auto max-h-[min(65vh,34rem)] w-auto max-w-full rounded-2xl bg-field" />
+        <img src={picture} alt="" className="block h-auto max-h-[min(65vh,34rem)] w-auto max-w-full rounded-card bg-field" />
       ) : (
         <Thumb recipe={recipe} className="size-full" />
       )}
       {unlocked && (
         <label
-          className={`no-print absolute right-3 bottom-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-surface/95 px-4 py-2 text-[14px] font-semibold text-accent shadow-card has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${
+          className={`no-print absolute right-3 bottom-3 inline-flex cursor-pointer items-center gap-2 rounded-full whitespace-nowrap bg-surface/95 px-4 py-2 text-sm font-semibold text-accent shadow-card has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${
             saving ? "pointer-events-none opacity-70" : ""
           }`}
         >
           <CameraIcon className="size-5" />
-          {saving ? "Saving photo…" : recipe.photoPath ? "Change cover" : "Add a cover photo"}
+          {saving ? "Saving Photo…" : recipe.photoPath ? "Change Cover" : "Add a Cover Photo"}
           <input type="file" accept="image/*" onChange={choose} disabled={saving} className="sr-only" />
         </label>
       )}
       {error && (
-        <p role="alert" className="absolute inset-x-3 top-3 rounded-2xl bg-surface/95 px-4 py-2 text-[14px] text-cover shadow-card">
+        <p role="alert" className="absolute inset-x-3 top-3 rounded-inner bg-surface/95 px-4 py-2 text-sm text-cover shadow-card">
           {error}
         </p>
       )}

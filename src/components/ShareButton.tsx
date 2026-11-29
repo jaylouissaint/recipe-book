@@ -26,7 +26,7 @@ export default function ShareButton({ title }: { title: string }) {
     <button type="button" onClick={share} aria-label="Share" className="relative rounded-full p-2 text-fg hover:bg-field">
       <ShareIcon />
       {copied && (
-        <span role="status" className="absolute top-full right-0 mt-1 rounded-lg bg-fg px-2 py-1 text-xs whitespace-nowrap text-white">
+        <span role="status" className="absolute top-full right-0 mt-1 rounded-small bg-fg px-2 py-1 text-xs whitespace-nowrap text-white">
           Link copied
         </span>
       )}

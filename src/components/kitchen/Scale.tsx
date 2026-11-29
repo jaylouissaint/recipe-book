@@ -4,6 +4,7 @@ import { createContext, useContext, useState } from "react";
 import { ingredientText } from "@/lib/format";
 import { scaleIngredient } from "@/lib/scale";
 import type { IngredientGroup } from "@/lib/types";
+import { MinusIcon, PlusIcon } from "../Icons";
 
 // The serving scaler (docs/DESIGN.md "Recipe view"): the Servings box sets how many to cook for,
 // and the ingredients, "Add to Groceries" and "Start Cooking" all use the scaled amounts.
@@ -42,14 +43,14 @@ export function ScaleProvider({ base, children }: { base: number | null; childre
   return <ScaleContext.Provider value={value}>{children}</ScaleContext.Provider>;
 }
 
-function Round({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: string }) {
+function Round({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="flex size-8 items-center justify-center rounded-full bg-field text-lg leading-none text-fg disabled:opacity-40"
+      className="flex size-8 items-center justify-center rounded-full bg-field text-fg disabled:opacity-40"
     >
       {children}
     </button>
@@ -61,17 +62,17 @@ export function ServingsStat() {
   const { base, servings, factor, step } = useScale();
   const value = base != null ? String(servings) : `×${factor}`;
   return (
-    <div className="flex-1 rounded-2xl bg-surface px-3 py-2.5 text-center shadow-card">
-      <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">{base != null ? "Servings" : "Scale"}</p>
-      <div className="flex items-center justify-center gap-3">
+    <div className="flex-1 rounded-card bg-surface px-3 py-3 text-center shadow-card">
+      <p className="text-xs font-semibold tracking-wide text-muted uppercase">{base != null ? "Servings" : "Scale"}</p>
+      <div className="flex h-8 items-center justify-center gap-3">
         <Round label="Fewer servings" onClick={() => step(-1)} disabled={base != null ? servings === 1 : factor === MULTIPLES[0]}>
-          −
+          <MinusIcon className="size-4" />
         </Round>
-        <p className="min-w-8 font-hand text-xl text-ink" aria-live="polite">
+        <p className="min-w-8 font-hand text-xl text-ink tabular-nums" aria-live="polite">
           {value}
         </p>
         <Round label="More servings" onClick={() => step(1)} disabled={base == null && factor === MULTIPLES.at(-1)}>
-          +
+          <PlusIcon className="size-4" />
         </Round>
       </div>
     </div>
@@ -84,7 +85,7 @@ export function ScaledIngredients({ groups }: { groups: IngredientGroup[] }) {
   return (
     <>
       {factor !== 1 && (
-        <p className="mt-2 text-[14px] text-muted">
+        <p className="mt-2 text-sm text-muted tabular-nums">
           {base != null ? `Scaled for ${servings} (the recipe makes ${base}).` : `Scaled ×${factor}.`}{" "}
           <button type="button" onClick={reset} className="font-semibold text-accent underline underline-offset-4">
             Reset
@@ -93,7 +94,7 @@ export function ScaledIngredients({ groups }: { groups: IngredientGroup[] }) {
       )}
       {groups.map((g, i) => (
         <div key={i} className="mt-4">
-          {g.name && <h3 className="mb-1 text-[12px] font-semibold tracking-widest text-muted uppercase">{g.name}</h3>}
+          {g.name && <h3 className="mb-1 text-xs font-semibold tracking-widest text-muted uppercase">{g.name}</h3>}
           <ul className="divide-y divide-divider">
             {g.items.map((item, j) => (
               <li key={j} className="py-2 font-hand text-xl text-ink">

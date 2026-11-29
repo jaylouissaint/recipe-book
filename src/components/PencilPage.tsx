@@ -15,9 +15,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export type Stroke = { w: number; pts: number[]; p?: number }; // x, y, pressure (0–1) triples; page (0 if missing)
 
 export const PAGE = { w: 800, h: 1120, line: 40, top: 80, left: 56, right: 28 };
-const INK = "#7b3f61";
-const RULE = "#ddd8dc";
-const PAPER = "#fbf8f2";
+// The page's colors come from the tokens (globals.css), read when drawing.
+const token = (name: "ink" | "rule" | "paper") => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 const PEN_WIDTH = 2.6;
 const ERASER = 14; // how near (in page units) the eraser has to come to a stroke
 const MAX_PIXELS = 16_000_000; // the largest canvas Safari will make
@@ -43,7 +42,7 @@ function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, dy = 0) {
 }
 
 function setInk(ctx: CanvasRenderingContext2D) {
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = token("ink");
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 }
@@ -54,9 +53,9 @@ function backgroundHeight(img: HTMLImageElement) {
 
 // Paper and each page's rules from `top` to `top + height` (page units), then the saved page on top.
 function paper(ctx: CanvasRenderingContext2D, top: number, height: number, background: HTMLImageElement | null) {
-  ctx.fillStyle = PAPER;
+  ctx.fillStyle = token("paper");
   ctx.fillRect(0, 0, PAGE.w, height);
-  ctx.fillStyle = RULE;
+  ctx.fillStyle = token("rule");
   for (let page = Math.floor(top / PAGE.h); page * PAGE.h < top + height; page++) {
     for (let y = PAGE.top; y < PAGE.h - PAGE.line / 2; y += PAGE.line) {
       const at = page * PAGE.h + y - top;
@@ -111,7 +110,7 @@ function nearStroke(s: Stroke, x: number, y: number) {
   return false;
 }
 
-const TOOL = "rounded-full px-4 py-2 text-[14px] font-semibold disabled:opacity-40";
+const TOOL = "rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap disabled:opacity-40";
 
 export default function PencilPage({
   strokes,
@@ -180,16 +179,16 @@ export default function PencilPage({
         >
           Clear
         </button>
-        <label className="ml-auto flex cursor-pointer items-center gap-2 text-[14px] text-muted">
+        <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm text-muted">
           <input type="checkbox" checked={fingerDraws} onChange={(e) => setFingerDraws(e.target.checked)} className="size-4 accent-accent" />
-          Draw with finger
+          Draw with Finger
         </label>
       </div>
 
       <div className="space-y-6">
         {Array.from({ length: pages }, (_, i) => (
           <div key={i}>
-            {pages > 1 && <p className="mb-2 font-sans text-[13px] text-muted">Page {i + 1}</p>}
+            {pages > 1 && <p className="mb-2 font-sans text-sm text-muted">Page {i + 1}</p>}
             <Sheet index={i} strokes={latest} version={strokes} under={under} tool={tool} fingerDraws={fingerDraws} onChange={onChange} />
           </div>
         ))}
@@ -199,13 +198,13 @@ export default function PencilPage({
         <button
           type="button"
           onClick={() => setAdded(pages + 1)}
-          className="rounded-full bg-surface px-5 py-2.5 text-[15px] font-semibold text-accent shadow-card"
+          className="btn btn-secondary"
         >
-          + Add a page
+          + Add a Page
         </button>
         {pages > needed && (
-          <button type="button" onClick={() => setAdded(pages - 1)} className="text-[14px] text-muted underline underline-offset-4">
-            Remove the empty last page
+          <button type="button" onClick={() => setAdded(pages - 1)} className="text-sm text-muted underline underline-offset-4">
+            Remove the Empty Last Page
           </button>
         )}
       </div>
@@ -338,8 +337,10 @@ function Sheet({
       onPointerCancel={up}
       aria-label={`Handwritten page ${index + 1}. Write with the Apple Pencil or a mouse.`}
       // No text selection, loupe or callout when the Pencil rests on the page (Safari)
-      className="block w-full rounded-sm shadow-[0_2px_12px_rgba(0,0,0,0.12)] select-none [-webkit-touch-callout:none]"
-      style={{ aspectRatio: `${PAGE.w} / ${PAGE.h}`, touchAction: fingerDraws ? "none" : "pan-x pan-y pinch-zoom" }}
+      // The page is PAGE.w × PAGE.h (5:7). A finger scrolls unless finger drawing is on.
+      className={`block aspect-[5/7] w-full rounded-small shadow-paper select-none [-webkit-touch-callout:none] ${
+        fingerDraws ? "touch-none" : "touch-pan-x touch-pan-y touch-pinch-zoom"
+      }`}
     />
   );
 }

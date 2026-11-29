@@ -18,15 +18,19 @@ Status: agreed 2026-10-27 and built on the website (R1–R4). A native iPad app 
 | `--surface` | `#FFFFFF` | Cards, sheets, the tab bar |
 | `--surface-muted` | `#F1EEE8` | Search pill, inactive segment, notes |
 | `--text` | `#1C1B19` | UI text |
-| `--text-muted` | `#77736C` | "by …", source line, placeholders |
+| `--text-muted` | `#6E6A64` (darkened 2026-11-24 for 4.5:1) | "by …", source line, placeholders |
 | `--divider` | `#E8E4DD` | Hairlines between sections |
 | `--accent` | `#1F4D3D` | Primary buttons, + button, active tab, links |
 | `--ink` | `#7B3F61` plum | Handwritten recipe content (titles, ingredients, steps) |
-| Card | radius 20px, shadow `0 1px 2px rgb(0 0 0 / .04), 0 4px 16px rgb(0 0 0 / .06)` | Recipe and grocery cards |
-| Photo | radius 16px | Card thumbnails, recipe hero |
-| Pill button | full radius, 52px tall | "Add to Groceries" (outline), "Start Cooking" (filled green) |
+| Card | radius 20px (`rounded-card`), shadow `shadow-card` | Recipe and grocery cards, stat boxes, menus, the recipe photo |
+| Inner | radius 12px (`rounded-inner`) | Thumbnails inside cards, banners |
+| Small | radius 6px (`rounded-small`) | Category tabs, chips, the paper page |
+| Sheet | radius 28px (`rounded-sheet`) | Sheets and dialogs |
+| Button | full radius, 44px, 16px semibold, sized to its label (`.btn btn-primary` green, `.btn btn-secondary` outlined) | Every action; 52px (`btn-bar`) in the sticky bottom bars, where the buttons share the width |
 
-The book-page tokens (ruled lines `#DDD8DC`, label gray `#8C8C8C`, mauve `#9A8597`, tab colors, raspberry `#A3174B`) stay for the writing page, the handwritten-page view and the Home shelf tabs.
+The book-page tokens (ruled lines `#DDD8DC`, label gray `#717171`, mauve `#837180`, tab colors, raspberry `#A3174B`) stay for the writing page, the handwritten-page view and the category tabs. The category tabs keep the book's colors with **dark labels** (white on them was about 2:1; changed 2026-11-24).
+
+**Design system (2026-11-24, docs/UI_AUDIT.md).** Every color, corner, text size, shadow and spacing step is a token in `src/app/globals.css`; components use the Tailwind names (`text-muted`, `rounded-card`, `text-body`, `shadow-paper`, `pb-bar` …), never raw values. Spacing uses 4 / 8 / 12 / 16 / 24 / 32 / 48px. Text is at least 4.5:1 against its background (3:1 for large text). Numbers that line up use tabular figures; headings break evenly and paragraphs avoid a lone last word; buttons and labels stay on one line. Button labels are Title Case. A panel's actions sit at the top right of its heading (below it on phones); the recipe, writing and Start Cooking pages keep their sticky bottom buttons. One line-icon set (`Icons.tsx`) replaces text symbols such as › × − ✓ ★; the book's ▷ and – step marks stay. Animations stop under Reduce Motion. `npm run check:ui` checks the pages against these rules with made-up data.
 
 **Fonts** (Google Fonts, plus Ramiya's own handwriting for recipe content in her book since 2026-10-30, with Patrick Hand for characters it lacks; Jay's book uses Patrick Hand):
 - Page titles ("My Recipes", "Groceries"): **Instrument Serif**, close to the video's high-contrast serif.
@@ -38,14 +42,14 @@ The book-page tokens (ruled lines `#DDD8DC`, label gray `#8C8C8C`, mauve `#9A859
 - **iPad and wider (changed 2026-10-29):** a floating capsule at the top centre, like iPadOS's own tab bar: Home, Library, Groceries, Settings, with the current tab as a white pill. A sidebar button at its left moves the menu to a **sidebar** on the left (with a button to move it back); the choice is remembered per browser. The tapped tab lights up at once.
 - **Phones:** a bottom tab bar with Home, Library, Groceries and Settings (hidden on recipe and writing pages, which have their own bottom buttons), plus a floating green **+** at the bottom right.
 - **+** opens the **Add sheet** (white, with hairline dividers and line icons):
-  1. 🔗 Save a recipe from the web
-  2. 📷 Add from recipe photos
-  3. ⊕ Enter your own recipe
+  1. 🔗 Save a Recipe from the Web
+  2. 📷 Add from Recipe Photos
+  3. ⊕ Enter Your Own Recipe
 
 ## Screens
 **Home.** Serif title "Ramiya’s Recipes", then:
 - **Pick up where you left off:** "Continue cooking" (where Start Cooking was left in this browser, in the last day: "step 2 of 4", opening Start Cooking there at the same serving size), else "Last opened", plus a **Surprise me** button that opens a random recipe.
-- **This week:** today and the next 6 days as a strip of day cards. Each day holds recipes (with how many they should serve) or a plain note ("leftovers"); "+ Add" picks a recipe (search, servings − +) or writes a note, × removes. **Add the week to Groceries** opens the grocery sheet with every planned recipe at its planned servings, one section each, all ticked. Stored in the database (`meal_plan`), so every device sees the same week.
+- **This week:** today and the next 6 days as a strip of day cards ("Today", "Tomorrow", then "Thu, Nov 26"). Each day holds recipes (with how many they should serve) or a plain note ("leftovers"); "+ Add" opens a sheet to pick a recipe (search, servings − +, then Add Meal at the top right) or, behind "+ Add Note", write a note; × removes. **Add the Week to Groceries** opens the grocery sheet with every planned recipe at its planned servings, one section each, all ticked. Stored in the database (`meal_plan`), so every device sees the same week.
 - **Groceries at a glance:** how many items are left to buy, the first few, and "Open the list".
 - **Haven't made in a while:** favorites and recipes cooked before that haven't been made in 3 weeks (and aren't planned), longest ago first, as small cards with "last made 5 weeks ago" or "not made yet".
 - **On phones** (2026-10-30), Home fits about one screen: the week's button is a small "+ Groceries"; day cards are narrower; "Haven't made in a while" cards are short and wide (photo beside the title); the pick-up card is one slim line ("Not sure what to cook?") until there's something to pick up; Groceries and To finish are one tappable row each ("28 items left to buy ›") instead of cards.
@@ -59,7 +63,7 @@ The book-page tokens (ruled lines `#DDD8DC`, label gray `#8C8C8C`, mauve `#9A859
 - **Getting around:** turn pages by swiping, with the arrow keys, or with the ‹ › buttons, with a page-turn animation (none with Reduce Motion). The colored category tabs on the outer edge jump to that section; contents entries jump to their recipe.
 - **Links:** each recipe's first page has "open recipe →". The recipe view's menu has "Open in the book" (`/book#slug`).
 
-**Library ("My Recipes").** Serif title with the **List | Book** switch, a search pill ("Search your library") and a filter button (tags). Below the search, the four colored **category tabs and ★ Favorites** as filters, always showing (they were Home's shelves; `/library?category=mains` or `?favorites=1` opens with one on, and the old `/category/…` pages lead there). Then a list of white rounded cards. Each card has:
+**Library ("My Recipes").** Serif title with the **List | Book** switch, a search pill ("Search your library") and a **Filters** button (the tags, with a count of those on; 2026-11-24). Active tags show as removable chips with **Clear All**, and "3 of 12 recipes" appears only while a filter hides something. Below the search, the four colored **category tabs and ★ Favorites** as filters, always showing (they were Home's shelves; `/library?category=mains` or `?favorites=1` opens with one on, and the old `/category/…` pages lead there). Then a list of white rounded cards. Each card has:
 - a photo thumbnail on the left: the recipe photo, else the handwritten page, else the original card, else a cream placeholder with the first letter in handwriting
 - a source line with a small icon (a link icon with the site name, a camera icon for "From a photo", a pencil icon for "Written by hand", or the cookbook name)
 - the title in handwriting
@@ -88,6 +92,7 @@ Two columns on iPad, three on desktop.
 - INGREDIENTS in two columns and DIRECTIONS with ▷ and – lines
 - one field per ruled line, in handwriting and plum ink
 - spiral and stickers on wide screens
+- "Unsaved changes" shows above the bottom buttons while anything isn't saved, and Cancel asks before discarding it (2026-11-24)
 
 Scribble works on the iPad in Safari: write with the Apple Pencil on any line and it becomes text. **Page mode** ("Write on the lines" | "Write on the page"): the fields at the top stay (title, stats, tags, category, photo), and the ingredients, directions and notes become ruled pages to write on with the Apple Pencil (pen, eraser, undo, clear, "Draw with finger", "+ Add a page"; fingers scroll). The pages are saved one under the other as one picture. The writing is kept as the handwritten page and isn't read into text; a recipe with only a handwritten page shows that page in the recipe view and the book, and it's the thumbnail when there's no photo. The bottom bar has Cancel and Save.
 
@@ -99,7 +104,7 @@ Scribble works on the iPad in Safari: write with the Apple Pencil on any line an
 
 **Start Cooking.** Full screen. It opens on "Gather your ingredients" (a checklist at the current serving size), then shows one step at a time in large handwriting, with the ingredients that step uses above it: a step that names a section ("make coconut lime drizzle") gets that whole section, and other ingredients show when one of their main words is in the step. Next and Back buttons, swipe, or the arrow keys; sub-steps can be checked off. The screen stays awake. The last page, "enjoy!", adds one to times cooked.
 
-**Groceries.** Serif title, with "Clear checked" and "Clear all" in green. One list of white rounded rows: the item in handwriting, a checkbox, and the recipe's small thumbnail; checked items move to the bottom. An optional "Group by recipe" switch (remembered per browser). The "Add an item" field adds one item by hand. "Add to Groceries" on a recipe opens a sheet of its ingredients at the current serving size, all ticked, to untick what you already have. Locked browsers see the list read-only.
+**Groceries.** Serif title, with "Clear Checked", "Clear All" and **+ Add Item** at the top right (the add field opens below it, 2026-11-24). One list of white rounded rows: the item in handwriting, a checkbox, and the recipe's small thumbnail; checked items move to the bottom. An optional "Group by recipe" switch (remembered per browser). Checked items are grey and struck through. The "Add an item" field (behind + Add Item) adds one item by hand. "Add to Groceries" on a recipe opens a sheet of its ingredients at the current serving size, all ticked, to untick what you already have; Cancel and "Add 14 Items" sit at the top right of the sheet. Locked browsers see the list read-only.
 
 **Serving scaler.** − and + on the Servings box (or ×½ to ×4 for recipes without a serving count) rescale the ingredients with kitchen fractions (⅓ c × 1½ = ½ c), and Add to Groceries and Start Cooking use the scaled amounts.
 

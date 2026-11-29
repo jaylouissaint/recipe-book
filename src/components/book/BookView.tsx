@@ -5,7 +5,7 @@ import { CATEGORIES } from "@/lib/book";
 import { type Block, type Page, bookOrder, contentsBlocks, continuedBlock, pack, recipeBlocks } from "@/lib/bookLayout";
 import { ingredientText } from "@/lib/format";
 import type { Recipe } from "@/lib/types";
-import { BackIcon } from "../Icons";
+import { BackIcon, ChevronRightIcon } from "../Icons";
 import Spiral from "../Spiral";
 import { SpoonAndWhisk } from "../Stickers";
 import BookBlock, { OpenRecipeLink } from "./BookBlocks";
@@ -32,7 +32,7 @@ type Geometry = {
 };
 
 function geometry(availW: number, availH: number): Geometry {
-  const tab = 34; // the category tabs stick out on the right
+  const tab = 36; // the category tabs stick out on the right (pr-9 keeps room for them)
   const single = Math.min(availH, (availW - tab) / ASPECT);
   const twoUp = Math.min(availH, (availW - tab) / (2 * ASPECT));
   // An open book on landscape screens with room for two readable pages.
@@ -275,7 +275,7 @@ export default function BookView({ recipes: unordered }: { recipes: Recipe[] }) 
     <div className="flex min-h-0 flex-1 flex-col">
       <div ref={areaRef} className="relative min-h-0 flex-1">
         {geo && heights && pages.length > 0 ? (
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div className="absolute inset-0 flex items-center justify-center pr-9">
             <div
               className="relative touch-pan-y select-none"
               style={{ width: geo.pageW * (spread ? 2 : 1), height: geo.pageH, perspective: geo.pageH * 3 }}
@@ -331,7 +331,7 @@ export default function BookView({ recipes: unordered }: { recipes: Recipe[] }) 
               </div>
 
               {/* Category tabs on the outer edge */}
-              <nav aria-label="Book sections" className="absolute top-[12%] z-20 flex flex-col gap-2" style={{ left: "100%" }}>
+              <nav aria-label="Book sections" className="absolute top-[12%] left-full z-20 flex flex-col gap-2">
                 {CATEGORIES.map((c) => {
                   const p = firstOfCategory(c.slug);
                   const on = c.slug === activeCategory;
@@ -342,7 +342,7 @@ export default function BookView({ recipes: unordered }: { recipes: Recipe[] }) 
                       disabled={p === undefined}
                       onClick={() => p !== undefined && jumpTo(p)}
                       aria-current={on ? "true" : undefined}
-                      className={`${c.tabClass} label-caps tab-vertical rounded-r-md px-1.5 py-4 !text-[0.6rem] !text-white shadow-sm transition-transform disabled:opacity-40 ${
+                      className={`${c.tabClass} label-caps tab-vertical rounded-r-small px-2 py-4 !text-caps-sm !text-fg shadow-sm transition-transform disabled:opacity-40 ${
                         on ? "translate-x-1" : "hover:translate-x-0.5"
                       }`}
                     >
@@ -387,7 +387,7 @@ export default function BookView({ recipes: unordered }: { recipes: Recipe[] }) 
         >
           <BackIcon className="size-5" />
         </button>
-        <span className="min-w-28 text-center text-[14px] text-muted" aria-live="polite">
+        <span className="min-w-28 text-center text-sm whitespace-nowrap text-muted tabular-nums" aria-live="polite">
           {pages.length ? label : ""}
         </span>
         <button
@@ -397,7 +397,7 @@ export default function BookView({ recipes: unordered }: { recipes: Recipe[] }) 
           aria-label="Next page"
           className="rounded-full bg-surface p-3 shadow-card disabled:opacity-40"
         >
-          <BackIcon className="size-5 rotate-180" />
+          <ChevronRightIcon className="size-5" />
         </button>
       </div>
     </div>
@@ -419,8 +419,8 @@ function PageFace({
   pageOf: (r: Recipe) => number | undefined;
   onJump: (r: Recipe) => void;
 }) {
-  const rounded = side === "left" ? "rounded-l-md" : side === "right" ? "rounded-r-md" : "rounded-md";
-  const shadow = "shadow-[0_2px_14px_rgba(0,0,0,0.14)]";
+  const rounded = side === "left" ? "rounded-l-small" : side === "right" ? "rounded-r-small" : "rounded-small";
+  const shadow = "shadow-paper";
   if (page.kind === "cover") {
     return (
       // The Home Screen icon as the cover: the wooden spoon and whisk on cream ruled paper.
@@ -472,7 +472,7 @@ function PageFace({
         </div>
       )}
       <span
-        className="label-caps absolute"
+        className="label-caps absolute tabular-nums"
         style={{ bottom: geo.line * 0.45, [outer]: geo.line * 0.9, fontSize: geo.line * 0.36 }}
       >
         {number}

@@ -17,7 +17,7 @@ export default function UnlockForm({ book }: { book: BookId }) {
   if (unlocked) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px]">
+        <p className="text-body">
           <span className="font-semibold">{name}</span>: <span className="font-semibold text-accent">unlocked</span> on
           this device
         </p>
@@ -30,7 +30,7 @@ export default function UnlockForm({ book }: { book: BookId }) {
               router.refresh();
             })
           }
-          className="h-10 rounded-full border border-fg/30 px-4 text-[14px] font-semibold text-fg disabled:opacity-50"
+          className="btn btn-secondary"
         >
           {locking ? "Locking…" : "Lock"}
         </button>
@@ -41,7 +41,7 @@ export default function UnlockForm({ book }: { book: BookId }) {
   return (
     <form action={unlock}>
       <input type="hidden" name="book" value={book} />
-      <p className="text-[15px]">
+      <p className="text-body">
         <span className="font-semibold">{name}</span>: <span className="text-muted">locked</span>
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
@@ -53,19 +53,19 @@ export default function UnlockForm({ book }: { book: BookId }) {
             autoComplete="off"
             spellCheck={false}
             placeholder={`Write key for ${name}`}
-            className="h-11 w-full rounded-full bg-field px-5 text-[16px] outline-none focus:ring-2 focus:ring-accent/30"
+            className="h-11 w-full rounded-full bg-field px-6 text-base outline-none focus:ring-2 focus:ring-accent/30"
           />
         </label>
         <button
           type="submit"
           disabled={unlocking}
-          className="h-11 rounded-full bg-accent px-5 text-[15px] font-semibold text-white disabled:opacity-50"
+          className="btn btn-primary"
         >
           {unlocking ? "Checking…" : "Unlock"}
         </button>
       </div>
       {state && !state.ok && (
-        <p role="alert" className="mt-2 text-[14px] text-cover">
+        <p role="alert" className="mt-2 text-sm text-cover">
           {state.error}
         </p>
       )}

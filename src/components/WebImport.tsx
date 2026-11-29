@@ -59,14 +59,14 @@ export default function WebImport({ initialUrl }: { initialUrl: string }) {
   if (start) return <RecipeEditor key={start.url} recipe={null} start={start} />;
 
   return (
-    <div className="mx-auto max-w-xl px-4 pt-10 pb-32">
+    <div className="mx-auto max-w-xl px-4 pt-12 pb-bar">
       <h1 className="font-serif text-4xl">Save from the web</h1>
-      <p className="mt-2 text-[15px] text-muted">
+      <p className="mt-2 text-body text-muted">
         Paste a link to a recipe. Most recipe sites publish the recipe for search engines, and that&apos;s what gets read:
         the title, photo, ingredients and steps. You check it on the writing page before it&apos;s saved.
       </p>
       {!unlocked && (
-        <p role="status" className="mt-6 rounded-2xl bg-field px-4 py-3 text-[15px]">
+        <p role="status" className="mt-6 rounded-inner bg-field px-4 py-3 text-body">
           Editing is locked on this device.{" "}
           <Link href={path("/settings")} className="font-semibold text-accent underline underline-offset-4">
             Unlock in Settings
@@ -78,9 +78,9 @@ export default function WebImport({ initialUrl }: { initialUrl: string }) {
           e.preventDefault();
           if (link.trim()) read(link);
         }}
-        className="mt-6"
+        className="mt-6 flex flex-wrap items-center gap-3"
       >
-        <label className="flex items-center gap-3 rounded-full bg-surface px-5 shadow-card focus-within:ring-2 focus-within:ring-accent">
+        <label className="flex min-w-64 flex-1 items-center gap-3 rounded-full bg-surface px-6 shadow-card focus-within:ring-2 focus-within:ring-accent">
           <LinkIcon className="size-5 shrink-0 text-muted" />
           <span className="sr-only">Recipe link</span>
           <input
@@ -90,19 +90,19 @@ export default function WebImport({ initialUrl }: { initialUrl: string }) {
             inputMode="url"
             autoFocus
             placeholder="https://"
-            className="h-14 w-full bg-transparent text-[16px] outline-none"
+            className="h-13 w-full bg-transparent text-base outline-none"
           />
         </label>
         <button
           type="submit"
           disabled={reading || !unlocked || !link.trim()}
-          className="mt-4 h-[52px] w-full rounded-full bg-accent text-[16px] font-semibold text-white disabled:opacity-50"
+          className="btn btn-primary"
         >
-          {reading ? "Reading the recipe…" : "Get the recipe"}
+          {reading ? "Reading…" : "Get the Recipe"}
         </button>
       </form>
       {error && (
-        <div role="alert" className="mt-4 rounded-2xl bg-field px-4 py-3 text-[15px]">
+        <div role="alert" className="mt-4 rounded-inner bg-field px-4 py-3 text-body">
           <p className="text-cover">{error.message}</p>
           {error.url && (
             <button
@@ -110,7 +110,7 @@ export default function WebImport({ initialUrl }: { initialUrl: string }) {
               onClick={() => pasteInstead(error.url!)}
               className="mt-2 font-semibold text-accent underline underline-offset-4"
             >
-              Copy the recipe from the page and paste it in instead
+              Paste the Recipe Instead
             </button>
           )}
         </div>

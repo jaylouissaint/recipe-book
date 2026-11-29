@@ -8,9 +8,9 @@ export default function SourceLine({ recipe, className = "" }: { recipe: Recipe;
   const { kind, text } = sourceLabel(recipe);
   const Icon = ICONS[kind];
   return (
-    <p className={`flex items-center gap-1.5 text-[13px] text-muted ${className}`}>
-      <Icon className="size-4" />
-      {text}
+    <p className={`flex min-w-0 items-center gap-2 text-sm text-muted ${className}`}>
+      <Icon className="size-4 shrink-0" />
+      <span className="truncate">{text}</span>
     </p>
   );
 }

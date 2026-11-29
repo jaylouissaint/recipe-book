@@ -20,7 +20,7 @@ export default function Thumb({ recipe, className = "" }: { recipe: Recipe; clas
         src={src}
         alt=""
         loading="lazy"
-        className={`rounded-2xl bg-field object-cover ${className}`}
+        className={`rounded-inner bg-field object-cover ${className}`}
       />
     );
   }
@@ -28,9 +28,9 @@ export default function Thumb({ recipe, className = "" }: { recipe: Recipe; clas
   return (
     <div
       aria-hidden
-      className={`paper-lines flex items-center justify-center overflow-hidden rounded-2xl bg-field [--line:1.1rem] [container-type:inline-size] ${className}`}
+      className={`paper-lines flex items-center justify-center overflow-hidden rounded-inner bg-field [--line:1.1rem] [container-type:inline-size] ${className}`}
     >
-      <span className="font-hand text-ink" style={{ fontSize: "min(42cqw, 7rem)", lineHeight: 1 }}>
+      <span className="thumb-initial font-hand text-ink">
         {initial}
       </span>
     </div>

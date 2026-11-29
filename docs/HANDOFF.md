@@ -167,8 +167,36 @@ Run each migration only once. A second run stops with an error like "column auth
 
 - **Fixed: new recipes opened as "404 page not found" (2026-11-16, built, not yet deployed):** the book layout (`src/app/b/[book]/layout.tsx`) had `dynamicParams = false`, which applied to every page below it, so only recipes that existed at the last deploy had a page; anything saved since (in either book) 404'd after saving. Removed: recipes not built ahead are now made the first time they're opened, then cached. Unknown books and recipes still 404. Checked on a production build with one recipe left out of the prebuilt list: it opens (200), a made-up slug and `/b/nobody/…` still 404.
 
+- **UI consistency, batches 1–4 (2026-11-24, built, not yet deployed; plan and audit in docs/UI_AUDIT.md):**
+  - **Look check** (`npm run check:ui`, `scripts/check-ui/`):
+    - Copies the site to the system temp folder (never touching `.next`, so it's safe while `npm run dev` runs) and builds it against a local stand-in for Supabase serving made-up recipes. No `.env` files are copied; the browser blocks every request that isn't local.
+    - Opens 16 pages at 390, 768, 1024 and 1440px in the installed Chrome (`--webkit` adds Safari's engine after `npx playwright-core install webkit`) and saves screenshots to `.check-ui/` (git-ignored).
+    - Fails on sideways scroll, text under 4.5:1, wrapped buttons and labels, stuck loading placeholders, error banners, console errors and outside requests. A panel scrolling sideways is a warning; the Home strips are meant to scroll (`data-scroll-row`).
+    - `--self-test` proves every check on a planted broken page and a clean one.
+    - Result: 341 failures before the batches (340 contrast, 1 sideways scroll in the book view on phones); 0 failures and 0 warnings after, in Chrome and WebKit.
+  - **Tokens** (`globals.css`):
+    - Colors, now including the sticker and wood colors. The Spiral is an SVG pattern and the Pencil canvas reads the CSS variables.
+    - Corners 6 / 12 / 20 / 28 (Tailwind's own radius sizes are switched off), plus `text-body` (15px), `text-caps`, `shadow-paper`, `shadow-fab`, `pb-bar` and `pt-capsule`.
+    - Off-scale spacing moved onto 4 / 8 / 12 / 16 / 24 / 32 / 48.
+    - Contrast: muted grey `#6E6A64`, label grey `#717171`, mauve `#837180`, dark labels on the category tabs, full-strength ink instead of faded ink, readable placeholders, and checked groceries grey instead of faded.
+    - The only literal color left is the browser theme color in `layout.tsx`.
+  - **Icons and type:**
+    - Close, Check, Minus, Chevron and Star join `Icons.tsx` and replace › × − + ✓ ★ →.
+    - Tabular numbers; balanced headings and pretty paragraphs (in the base layer, so `truncate` still wins); day cards read "Thu, Nov 26".
+    - Stat boxes are aligned; "Haven't made in a while" labels sit at the cards' bottoms; source lines stay on one line.
+  - **Buttons and forms:**
+    - `.btn` / `.btn-primary` / `.btn-secondary` / `.btn-bar` everywhere, with Title Case labels.
+    - The Add a Meal and Add to Groceries sheets have Cancel and their main button at the top right. The note sits behind "+ Add Note"; the grocery field sits behind "+ Add Item". Both ask before discarding typed text.
+    - The writing page shows "Unsaved changes", and its Cancel asks before discarding them (and clears the saved draft).
+    - The Library has a Filters button with a count, removable chips, Clear All and "3 of 12 recipes".
+    - Start Cooking lost the "Before you start" and "Step 1" eyebrows.
+    - Paste text is 16px, so iPhones don't zoom in.
+  - **Checks:** lint passed, 35 tests passed, the production build passed (in the look check's copy), and `npm run check:ui -- --webkit` passed (128 page views). Screenshots reviewed at 390, 1024 and 1440px.
+  - **Not yet tried by hand:** the + Add Item and + Add Note flows and the Cancel prompts with real typing on the iPad.
+
 ## Next
-1. **Try a real copy:** with both books unlocked on one device, a recipe's menu → "Copy to Jay's Recipes".
+1. **UI batches 5–7** (docs/UI_AUDIT.md): the How to Use page, saving feedback and loading placeholders, security headers.
+2. **Try a real copy:** with both books unlocked on one device, a recipe's menu → "Copy to Jay's Recipes".
 
 ## Docket (queued, not scheduled)
 - **Custom book cover** (optional): the cover is now the Home Screen icon's wooden spoon and whisk on ruled paper (`SpoonAndWhisk` in `Stickers.tsx`, used by the `PageFace` cover in `src/components/book/BookView.tsx`). Swap it for an uploaded image or design if Louis wants one later.

@@ -43,3 +43,6 @@ next-env.d.ts
 
 # python
 __pycache__/
+
+# look check (npm run check:ui)
+/.check-ui/

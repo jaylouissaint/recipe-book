@@ -21,7 +21,7 @@ export default function BookSwitch() {
             onClick={() => {
               document.cookie = `rb_book=${id}; path=/; max-age=31536000; samesite=lax`;
             }}
-            className={`rounded-full px-6 py-2.5 text-[15px] ${on ? "bg-surface font-semibold text-accent shadow-sm" : "text-muted hover:text-fg"}`}
+            className={`rounded-full px-6 py-3 text-body ${on ? "bg-surface font-semibold text-accent shadow-sm" : "text-muted hover:text-fg"}`}
           >
             {BOOKS[id].owner}
           </Link>

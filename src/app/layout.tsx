@@ -63,6 +63,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // The browser bar color can only be a literal: keep it equal to --bg (globals.css).
   themeColor: "#fbf8f2",
   colorScheme: "light",
   // The page runs to the screen's edges, so bars at the bottom can keep clear of the iPhone's home

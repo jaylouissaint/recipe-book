@@ -4,8 +4,11 @@
    <html data-nav="side"> before the page is drawn. Use as navside:md:… */
 @custom-variant navside (&:where([data-nav="side"] *));
 
-/* Light only (docs/DESIGN.md). Interface tokens first, then the book-page tokens
-   used by the writing page, the handwritten view and the Home shelf tabs. */
+/* Light only (docs/DESIGN.md "Look"). Every color, corner, text size, shadow and spacing step in
+   the site comes from here; components use the Tailwind names below, never raw values.
+   Interface tokens first, then the book-page tokens used by the writing page, the book view and
+   the category tabs. Text colors are measured: 4.5:1 or better on every background they sit on
+   (`npm run check:ui` checks). */
 :root {
   color-scheme: light;
 
@@ -13,15 +16,15 @@
   --surface: #ffffff;
   --surface-muted: #f1eee8;
   --text: #1c1b19;
-  --text-muted: #77736c;
+  --text-muted: #6e6a64; /* 4.64:1 on --surface-muted, 5.07 on --bg */
   --divider: #e8e4dd;
   --accent: #1f4d3d;
   --ink: #7b3f61;
 
   --paper: #fbf8f2;
   --rule: #ddd8dc;
-  --label: #8c8c8c;
-  --mauve: #9a8597;
+  --label: #717171; /* book labels (INGREDIENTS, tags): 4.6:1 on paper */
+  --mauve: #837180; /* stat box header, white text 4.53:1 */
   --cover: #a3174b;
   --teal: #1e5e5e;
   --tab-pink: #e6b8ae;
@@ -29,6 +32,16 @@
   --tab-mustard: #ddaa3a;
   --tab-orange: #ee9a78;
   --ring: #b9b9bd;
+  --star-edge: #a9791a; /* outline of a filled favorite star: 3.9:1 on white */
+
+  /* The stickers on the writing page and the book's cover (Stickers.tsx) */
+  --sticker-mint: #a9d3cf;
+  --sticker-blue: #5f6aa8;
+  --sticker-green: #8fc39a;
+  --steel: #8d939b;
+  --wood: #c08a52;
+  --wood-dark: #a8743f;
+  --wood-light: #d9ad7c;
 }
 
 @theme inline {
@@ -52,6 +65,14 @@
   --color-tab-mustard: var(--tab-mustard);
   --color-tab-orange: var(--tab-orange);
   --color-ring: var(--ring);
+  --color-star-edge: var(--star-edge);
+  --color-sticker-mint: var(--sticker-mint);
+  --color-sticker-blue: var(--sticker-blue);
+  --color-sticker-green: var(--sticker-green);
+  --color-steel: var(--steel);
+  --color-wood: var(--wood);
+  --color-wood-dark: var(--wood-dark);
+  --color-wood-light: var(--wood-light);
 
   --font-hand: var(--font-hand-family), cursive;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
@@ -60,6 +81,31 @@
   --font-slab: var(--font-zilla), Georgia, serif;
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06);
+  --shadow-paper: 0 2px 12px rgb(0 0 0 / 0.12); /* the writing page, the book's pages, a handwritten page */
+  --shadow-fab: 0 6px 20px rgb(0 0 0 / 0.25); /* the floating + */
+}
+
+/* Corners: one small scale, and only these (Tailwind's own sizes are switched off). A rounded box
+   inside another uses the next size down (inner = outer − padding): a 12px thumbnail in a 20px card
+   with 8px padding. */
+@theme {
+  --radius-*: initial;
+  --radius-small: 6px; /* tabs, chips, paper, tooltips */
+  --radius-inner: 12px; /* thumbnails, banners, fields inside cards */
+  --radius-card: 20px; /* cards, the recipe photo, menus, stat boxes */
+  --radius-sheet: 28px; /* sheets and dialogs */
+
+  /* Text sizes besides Tailwind's (xs 12, sm 14, base 16, lg 18 …): body text is 15px, and the
+     book's small caps come in two sizes. */
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.4;
+  --text-caps: 0.7rem;
+  --text-caps-sm: 0.6rem;
+
+  /* Spacing is Tailwind's 4px steps, used on the scale 4 / 8 / 12 / 16 / 24 / 32 / 48
+     (1, 2, 3, 4, 6, 8, 12), plus room kept clear for the bars: */
+  --spacing-bar: 8rem; /* under pages with the bottom tab bar or sticky buttons */
+  --spacing-capsule: 3.5rem; /* under the iPad's top capsule menu */
 }
 
 body {
@@ -74,11 +120,111 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
+/* In the base layer, so utilities such as truncate (one line) still win over these defaults. */
+@layer base {
+  /* Placeholders: readable grey everywhere (Tailwind's default is half the text color, too faint) */
+  ::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  /* Headings break evenly; paragraphs avoid a lone last word. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  label,
+  summary {
+    text-wrap: pretty;
+  }
+}
+
+/* Reduce Motion: no slides, page turns or hover lifts anywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Buttons: one style, sized to its label, in two kinds. The main action is green (btn-primary),
+   others are outlined (btn-secondary). 44px tall; 52px (btn-bar) in the sticky bars at the bottom
+   of the recipe, writing and Start Cooking pages, where the buttons share the width (DESIGN.md).
+   In the components layer, so a page can still add utilities such as flex-1. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding-inline: 1.5rem;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--surface);
+  }
+  .btn-primary:not(:disabled):hover {
+    background: color-mix(in oklab, var(--accent) 85%, var(--text));
+  }
+  .btn-secondary {
+    border: 1px solid color-mix(in oklab, var(--text) 30%, transparent);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .btn-secondary:not(:disabled):hover {
+    background: var(--surface-muted);
+  }
+  .btn-bar {
+    height: 3.25rem;
+  }
+  /* A panel's actions: at the top right of its heading, or below it when there's no room. */
+  .panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+
+/* Newly opened trays and forms slide in briefly (off with Reduce Motion, above). */
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+.slide-in {
+  animation: slide-in 0.18s ease-out;
+}
+
 /* Small letter-spaced caps printed on the book page (INGREDIENTS / DIRECTIONS) */
 .label-caps {
   font-family: var(--font-label);
   font-weight: 600;
-  font-size: 0.7rem;
+  font-size: var(--text-caps);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--label);
@@ -103,6 +249,21 @@ body {
     var(--rule) calc(var(--line) - 1px),
     var(--rule) var(--line)
   );
+}
+
+/* A recipe card's placeholder letter, sized to its box (Thumb.tsx) */
+.thumb-initial {
+  font-size: min(42cqw, 7rem);
+  line-height: 1;
+}
+
+/* The book view's pages (BookBlocks.tsx): a handwritten page fits within the page's lines, and
+   the contents title takes two lines. */
+.book-picture {
+  max-height: calc(var(--line) * (var(--cap) - 1) - 4px);
+}
+.book-title {
+  line-height: calc(var(--line) * 2);
 }
 
 /* Vertical text for the colored side tabs */

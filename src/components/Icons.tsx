@@ -127,3 +127,37 @@ export const SidebarIcon = (p: Props) => (
     <path d="M9 5v14" />
   </Icon>
 );
+
+export const CloseIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Icon>
+);
+
+export const CheckIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Icon>
+);
+
+export const MinusIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M5 12h14" />
+  </Icon>
+);
+
+export const ChevronRightIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="m9 5 7 7-7 7" />
+  </Icon>
+);
+
+// Favorites. Filled: the book's mustard with a darker edge, so it shows on white (3:1 or more).
+export const StarIcon = ({ filled = false, ...p }: Props & { filled?: boolean }) => (
+  <Icon {...p}>
+    <path
+      d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.4-4.1 6-.8z"
+      className={filled ? "fill-tab-mustard stroke-star-edge" : ""}
+    />
+  </Icon>
+);

@@ -7,7 +7,7 @@ import { useBook } from "./BookContext";
 export default function ViewToggle({ active }: { active: "list" | "book" }) {
   const { path } = useBook();
   const item = (on: boolean) =>
-    `rounded-full px-5 py-2 text-[15px] ${on ? "bg-accent font-semibold text-white" : "text-muted hover:text-fg"}`;
+    `rounded-full px-6 py-2 text-body ${on ? "bg-accent font-semibold text-white" : "text-muted hover:text-fg"}`;
   return (
     <nav aria-label="View" className="inline-flex rounded-full bg-field p-1">
       <Link href={path("/library")} aria-current={active === "list" ? "page" : undefined} className={item(active === "list")}>

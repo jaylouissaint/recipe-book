@@ -11,7 +11,8 @@
     "setup:jay-key": "bash scripts/setup-jay-key.sh",
     "deploy:functions": "supabase functions deploy save-recipe --no-verify-jwt",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/*.test.mts",
-    "check:setup": "bash scripts/check-setup.sh"
+    "check:setup": "bash scripts/check-setup.sh",
+    "check:ui": "node scripts/check-ui/run.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
@@ -27,6 +28,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "^15.5.28",
+    "playwright-core": "^1.65.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

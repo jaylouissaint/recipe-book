@@ -42,7 +42,7 @@ export default async function BookLayout({ children, params }: Props & { childre
       <div className={`navside:md:flex ${book === "ramiya" ? "hand-ramiya" : ""}`}>
         <AppNav />
         {/* Room for the bottom tab bar on phones, and for the top capsule from iPad up */}
-        <div className="min-w-0 flex-1 pb-28 md:pt-14 md:pb-0 navside:md:pt-0">{children}</div>
+        <div className="min-w-0 flex-1 pb-bar md:pt-capsule md:pb-0 navside:md:pt-0">{children}</div>
       </div>
     </BookProvider>
   );

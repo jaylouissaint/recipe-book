@@ -6,9 +6,9 @@ Block types: ("h1", text) ("h2", text) ("p", text) ("bullets", [text, ...])
 """
 from xml.sax.saxutils import escape
 
-VERSION = "2.0"
-DATE = "October 29, 2026"
-DOC_TIMESTAMP = "2026-10-29T12:00:00Z"
+VERSION = "2.1"
+DATE = "November 24, 2026"
+DOC_TIMESTAMP = "2026-11-24T12:00:00Z"
 SITE = "https://ramiyas-recipes.vercel.app"
 
 FUNCTIONAL_FOOTER = f"Recipe Book  |  Functional Specification  |  Draft v{VERSION}"
@@ -19,6 +19,8 @@ LIVE = (f"Deployed at {SITE} (main at 19be9f4, 2026-10-29); checked in WebKit wi
         "headless Chrome; owner check on the iPad pending")
 LIVE_OWNER = f"Deployed at {SITE} (2026-10-29) and in use by the owner"
 CHECKED = "Deployed and verified 2026-10-27 by scripts/check-setup.sh against the live site (all checks pass)"
+UI_BUILT = ("Built 2026-11-24, not yet deployed; npm run check:ui passes (made-up data, Chrome and WebKit at "
+            "390, 768, 1024 and 1440px, 0 failures)")
 BUILT = ("Built 2026-10-29, not yet deployed; checked in WebKit with an iPad profile (and headless Chrome); "
          "owner check pending")
 
@@ -195,7 +197,9 @@ FUNCTIONAL = [
      "icon, the title in handwriting, “by Author”, the times-cooked count, and a favorite star in the top right "
      "corner (tap to add to or take off Favorites, unlocked only; locked devices see the favorites' stars). "
      "Search finds titles, ingredients, steps and tags. Below the search, the four colored category tabs and "
-     "★ Favorites are filters; the filter button holds the tags. Two columns on iPad, three on desktop.",
+     "★ Favorites are filters that always show; the Filters button (with a count of the tags that are on) holds "
+     "the tags. Active tags show as removable chips with Clear All, and “3 of 12 recipes” shows only while a "
+     "filter hides something (2026-11-24). Two columns on iPad, three on desktop.",
      "Searching “lime” leaves only recipes with lime; ★ Favorites leaves only favorites; tapping a star does "
      "not open the recipe.",
      LIVE),
@@ -310,8 +314,8 @@ FUNCTIONAL = [
     ("req", "FR-GROC-001", "Groceries",
      "One shared list, not sorted by aisle or date. Add to Groceries on a recipe opens a sheet of its "
      "ingredients at the current serving size, all ticked, to untick what's at home. Items show in "
-     "handwriting with the recipe's thumbnail; checked items move to the bottom; Add an item, Clear checked, "
-     "Clear all; Group by recipe (remembered per browser). Locked browsers see it read-only.",
+     "handwriting with the recipe's thumbnail; checked items move to the bottom, greyed and struck through; "
+     "+ Add Item (opens the add field), Clear Checked and Clear All at the top right; Group by recipe (remembered per browser). Locked browsers see it read-only.",
      "Adding the sweet chili chicken at 6 servings adds its 14 items scaled; a check-off on one device shows on "
      "the other.",
      "Deployed 2026-10-28; in use by the owner"),
@@ -372,7 +376,8 @@ FUNCTIONAL = [
      LIVE),
     ("req", "FR-UX-003", "Accessibility",
      "Real headings and lists; decorations hidden from screen readers; checked states and pressed filters "
-     "announced; text meets contrast guidelines.",
+     "announced; all text at least 4.5:1 against its background (3:1 for large text), measured by "
+     "npm run check:ui; icons that carry meaning alone have a label.",
      "VoiceOver reads a recipe in order: title, stats, tags, ingredients, directions.",
      "Deployed; to verify with VoiceOver"),
     ("req", "FR-UX-004", "Feedback when saving",
@@ -380,6 +385,17 @@ FUNCTIONAL = [
      "disabled while working; failed check-offs and favorites roll back with a message that disappears by itself.",
      "A refused save shows “Editing is locked on this device. Unlock it in Settings.” and keeps the draft.",
      LIVE),
+    ("req", "FR-UX-005", "One consistent design",
+     "Every color, corner, text size, shadow and spacing step comes from the named tokens in globals.css "
+     "(docs/DESIGN.md “Look”); no raw colors or inline layout styles except values computed from data. Main "
+     "actions use one green button style sized to its label, secondary actions are outlined, labels are Title "
+     "Case and never wrap; a panel's actions sit at the top right of its heading (below it on phones), except "
+     "the sticky bottom buttons on the recipe, writing and Start Cooking pages. One icon set; numbers that line "
+     "up use tabular figures; dates read “Wed, Nov 26”. The writing page shows “Unsaved changes” and its Cancel "
+     "asks before discarding them. Animations stop under Reduce Motion.",
+     "npm run check:ui reports 0 failures at 390, 768, 1024 and 1440px in Chrome and WebKit; its self-test "
+     "catches every planted problem.",
+     UI_BUILT),
 
     ("h1", "11. Functional acceptance test matrix"),
     ("table", [1080, 2880, 5256], [
@@ -432,7 +448,13 @@ FUNCTIONAL = [
     ("p", "Change log, 2026-10-30 (later): Ramiya's own handwriting font for recipe content in her book (Patrick "
           "Hand for missing characters and in Jay's book); Home compacted for iPhones; more room under the phone "
           "tab bar."),
-    ("p", "Queued (not scheduled): the write keys as passphrases; Next.js 16; optionally a custom book cover."),
+    ("p", "Change log, 2026-11-24 (v2.1): UI consistency pass (docs/UI_AUDIT.md batches 1–4): the look check "
+          "npm run check:ui; design tokens with measured contrast (darker muted grey, label grey and mauve; dark "
+          "labels on the category tabs); one button style and Title Case; sheet and panel actions at the top "
+          "right; icons instead of text symbols; tabular numbers and real dates; Library Filters with chips; "
+          "+ Add Item and + Add Note; Unsaved changes on the writing page (FR-UX-005). Not deployed yet."),
+    ("p", "Queued (not scheduled): the write keys as passphrases; Next.js 16; optionally a custom book cover; "
+          "UI batches 5–7 (How to Use page, saving feedback and loading placeholders, security headers)."),
 
     ("h1", "Appendix A. Worked examples"),
     ("table", [2304, 6912], [
@@ -460,8 +482,9 @@ FUNCTIONAL = [
           "in PGlite and run by the owner in the Supabase SQL Editor."),
     ("p", "2. Run npm run dev and test on http://localhost:3000, and on the iPad at the Mac's address on port "
           "3000. Offline and live updates only work in a production build (or the deployed site)."),
-    ("p", f"3. Run npm run lint, npm test and a production build in a copy of the project (never next build "
-          f"while the dev server runs); check in WebKit with an iPad profile. After backend changes, run "
+    ("p", f"3. Run npm run lint, npm test and npm run check:ui (it builds a copy against made-up data and "
+          f"checks every page at four widths in Chrome, and WebKit with --webkit; never next build in the project "
+          f"while the dev server runs). After backend changes, run "
           f"npm run check:setup {SITE}."),
     ("p", "4. The owner commits and pushes to GitHub (jaylouissaint/recipe-book); Vercel deploys main."),
 ]
@@ -625,7 +648,11 @@ TECHNICAL = [
         ["src/lib/cook.ts", "ingredientsForStep: named sections first, then keyword matches, deduped."],
         ["src/lib/bookLayout.ts", "Blocks measured in lines and packed onto fixed pages; continued pages; "
          "contents; handwriting block for handwritten-only recipes."],
-        ["Tests", "node:test (npm test, 32 tests) with shared/fixtures/ingredient-lines.json and "
+        ["Look check", "scripts/check-ui/ (npm run check:ui): a local stand-in for Supabase with made-up "
+         "recipes (fixtures.mjs, mock-supabase.mjs), the in-page checks (checks.mjs) and the runner (run.mjs), "
+         "which builds a copy in the system temp folder and drives the installed Chrome with playwright-core. "
+         "Screenshots and report.json go to .check-ui/ (git-ignored)."],
+        ["Tests", "node:test (npm test, 35 tests) with shared/fixtures/ingredient-lines.json and "
          "pasted-recipes.json (book page, a recipe site, no headings, the banana bread card as Apple's text "
          "recognition and as the owner's Live Text read it)."],
     ]),
@@ -693,14 +720,18 @@ TECHNICAL = [
         ["Freshness", "Other open devices update within about a second of a change (with migration 003)."],
         ["Availability", "Keep-awake workflow prevents the free Supabase project pausing."],
         ["Responsiveness", "No horizontal scroll from 390px up, in iPad portrait and landscape."],
-        ["Theming", "Light only."],
+        ["Theming", "Light only. Design tokens in globals.css; text contrast 4.5:1 (3:1 large), checked by "
+         "npm run check:ui."],
         ["Cost", "Free tiers only."],
     ]),
 
     ("h1", "11. Acceptance Test Matrix"),
     ("table", [3168, 6192], [
         ["Scenario", "Expected result"],
-        ["npm run lint, npm test, production build", "No errors; 32 tests pass. Passed 2026-10-29."],
+        ["npm run lint, npm test, production build", "No errors; 35 tests pass. Passed 2026-11-24."],
+        ["npm run check:ui (--webkit)", "16 pages × 390/768/1024/1440px in Chrome and WebKit: no sideways scroll, "
+         "contrast failures, wrapped labels, stuck placeholders, error banners, console errors or outside "
+         "requests; self-test catches every planted problem. Passed 2026-11-24 (128 page views, 0 failures)."],
         ["Migrations 000–003 in PGlite", "Rules, permissions, cleanup and rollbacks. Passed 2026-10-29."],
         ["check-setup", "Public key reads; writes and uploads refused; save-recipe 401 without the key. Passed "
          "2026-10-27."],
@@ -746,8 +777,8 @@ TECHNICAL = [
     ("bullets", [
         "Update code in /Users/louis/Desktop/Misc/recipe_book; database changes as numbered migrations with "
         "rollbacks, tested in PGlite, run by the owner in the Supabase SQL Editor.",
-        "Test: npm run dev on localhost:3000; npm run lint; npm test; a production build in a copy of the "
-        "project (never next build while the dev server runs); WebKit with iPad profiles.",
+        "Test: npm run dev on localhost:3000; npm run lint; npm test; npm run check:ui (builds a copy against "
+        "made-up data; never next build in the project while the dev server runs; --webkit for Safari's engine).",
         f"After database or function changes: npm run deploy:functions and npm run check:setup {SITE}.",
         "Deploy: the owner commits and pushes to main; Vercel deploys. AI agents change local files only.",
         "Environment: Vercel and .env.local hold the public Supabase URL and key; Supabase secrets hold WRITE_KEY.",

@@ -11,7 +11,7 @@ export const revalidate = 60;
 
 export default async function Groceries({ params }: { params: Promise<{ book: string }> }) {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8 pb-32 md:px-8 md:py-12">
+    <main className="mx-auto max-w-3xl px-4 py-8 pb-bar md:px-8 md:py-12">
       <GroceryList initial={await listGroceries(await bookParam(params))} />
     </main>
   );

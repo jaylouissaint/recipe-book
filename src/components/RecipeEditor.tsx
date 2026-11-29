@@ -129,7 +129,7 @@ function readNumber(label: string, value: string): number | null {
   return Number(v);
 }
 
-const LINE = "h-12 w-full border-b border-rule bg-transparent font-hand text-xl text-ink outline-none placeholder:text-ink/30 focus:border-ink/40";
+const LINE = "h-12 w-full border-b border-rule bg-transparent font-hand text-xl text-ink outline-none focus:border-ink/40";
 
 // Focus a line by its data-line id. Right away when it's there, because iPad Safari only keeps the
 // keyboard up for focus moved during the key press; otherwise once React has rendered it.
@@ -412,6 +412,21 @@ export default function RecipeEditor({
     });
   }
 
+  // Anything not saved yet: shown as "Unsaved changes", and Cancel asks before throwing it away.
+  const dirty = JSON.stringify(draft) !== original || ink.length > 0 || photo !== null;
+
+  function cancel() {
+    if (dirty && !confirm("Discard your changes to this recipe?")) return;
+    try {
+      localStorage.removeItem(draftKey);
+      localStorage.removeItem(inkKey);
+    } catch {}
+    // Opened straight onto this page (as the Home Screen app can be), there's nothing to go back
+    // to: go to the recipe, or the Library for a new one.
+    if (window.history.length > 1) router.back();
+    else router.push(path(recipe ? `/recipe/${recipe.slug}` : "/library"));
+  }
+
   const photoUrl = photo?.preview ?? (draft.photoPath ? publicFileUrl("photos", draft.photoPath) : draft.remotePhoto || null);
   const directionRows: DirectionLine[] = [...draft.directions, { kind: "step", text: "" }];
 
@@ -424,9 +439,9 @@ export default function RecipeEditor({
     ) : null;
 
   const page = (
-    <div className={beside ? "min-w-0" : "mx-auto max-w-4xl overflow-x-clip px-3 pt-4 pb-32 md:px-10"}>
+    <div className={beside ? "min-w-0" : "mx-auto max-w-4xl overflow-x-clip px-3 pt-4 pb-bar md:px-12"}>
       {!unlocked && (
-        <p role="status" className="mb-4 rounded-2xl bg-field px-4 py-3 text-[15px]">
+        <p role="status" className="mb-4 rounded-inner bg-field px-4 py-3 text-body">
           Editing is locked on this device, so this recipe can&apos;t be saved yet.{" "}
           <Link href={path("/settings")} className="font-semibold text-accent underline underline-offset-4">
             Unlock in Settings
@@ -434,17 +449,17 @@ export default function RecipeEditor({
         </p>
       )}
       {restored && (
-        <p role="status" className="mb-4 flex flex-wrap items-center gap-x-3 rounded-2xl bg-field px-4 py-3 text-[15px]">
+        <p role="status" className="mb-4 flex flex-wrap items-center gap-x-3 rounded-inner bg-field px-4 py-3 text-body">
           Restored your unsaved draft.
-          <button type="button" onClick={discardDraft} className="font-semibold text-accent">
-            Discard it
+          <button type="button" onClick={discardDraft} className="font-semibold whitespace-nowrap text-accent">
+            Discard Draft
           </button>
         </p>
       )}
       {start?.kind === "web" && <WebNote start={start} onFill={fillFromText} />}
       {!recipe && !start && (
-        <details className="mb-4 rounded-2xl bg-field px-4 py-3 font-sans">
-          <summary className="cursor-pointer text-[15px] font-semibold text-accent">Paste a recipe&apos;s text</summary>
+        <details className="mb-4 rounded-inner bg-field px-4 py-3 font-sans">
+          <summary className="cursor-pointer text-body font-semibold text-accent">Paste a Recipe&apos;s Text</summary>
           <PasteText onFill={fillFromText} />
         </details>
       )}
@@ -452,8 +467,8 @@ export default function RecipeEditor({
       <div className="mb-4 flex w-fit rounded-full bg-field p-1 font-sans" role="radiogroup" aria-label="How to write">
         {(
           [
-            ["lines", "Write on the lines"],
-            ["page", "Write on the page"],
+            ["lines", "Write on the Lines"],
+            ["page", "Write on the Page"],
           ] as const
         ).map(([m, label]) => (
           <button
@@ -462,7 +477,7 @@ export default function RecipeEditor({
             role="radio"
             aria-checked={mode === m}
             onClick={() => setMode(m)}
-            className={`rounded-full px-4 py-2 text-[14px] font-semibold ${mode === m ? "bg-surface text-fg shadow-card" : "text-muted"}`}
+            className={`rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap ${mode === m ? "bg-surface text-fg shadow-card" : "text-muted"}`}
           >
             {label}
           </button>
@@ -475,21 +490,21 @@ export default function RecipeEditor({
           e.preventDefault();
           save();
         }}
-        className="relative rounded-sm bg-paper px-4 py-6 text-ink shadow-[0_2px_12px_rgba(0,0,0,0.12)] md:pr-12 md:pl-14 md:py-8"
+        className="relative rounded-small bg-paper px-4 py-6 text-ink shadow-paper md:pr-12 md:pl-14 md:py-8"
       >
-        <Spiral className="top-6 bottom-6 -left-5 hidden md:block" />
+        <Spiral className="top-6 bottom-6 -left-6 hidden md:block" />
 
         {/* Category: the book's colored side tabs */}
         <fieldset className="mb-4 min-w-0 md:absolute md:top-24 md:-right-9 md:mb-0">
           <legend className="sr-only">Category</legend>
-          <div className="flex gap-1 overflow-x-auto md:flex-col md:gap-2 md:overflow-visible">
+          <div className="flex flex-wrap gap-1 md:flex-col md:flex-nowrap md:gap-2">
             {CATEGORIES.map((c) => {
               const on = draft.category === c.slug;
               return (
                 <label
                   key={c.slug}
-                  className={`${c.tabClass} label-caps shrink-0 cursor-pointer rounded-md px-3 py-1.5 whitespace-nowrap !text-white transition-transform has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink md:tab-vertical md:rounded-l-none md:px-2 md:py-5 ${
-                    on ? "ring-2 ring-ink/40 md:translate-x-1.5 md:ring-0" : "opacity-70 md:hover:translate-x-1"
+                  className={`${c.tabClass} label-caps shrink-0 cursor-pointer rounded-small px-3 py-2 whitespace-nowrap !text-fg transition-transform has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink md:tab-vertical md:rounded-l-none md:px-2 md:py-6 ${
+                    on ? "ring-2 ring-ink/40 md:translate-x-1.5 md:ring-0" : "opacity-80 md:hover:translate-x-1"
                   }`}
                 >
                   <input
@@ -516,18 +531,18 @@ export default function RecipeEditor({
                 setPhoto(null);
                 update({ photoPath: "", remotePhoto: "" });
               }}
-              className="font-sans text-[14px] text-muted underline underline-offset-4"
+              className="font-sans text-sm text-muted underline underline-offset-4"
             >
               Remove
             </button>
           )}
           {photoUrl && (
             // eslint-disable-next-line @next/next/no-img-element -- local previews and Supabase URLs, shown as is
-            <img src={photoUrl} alt="" referrerPolicy="no-referrer" className="size-14 rounded-2xl object-cover shadow-card" />
+            <img src={photoUrl} alt="" referrerPolicy="no-referrer" className="size-14 rounded-inner object-cover shadow-card" />
           )}
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-surface px-4 py-2 font-sans text-[14px] font-semibold text-accent shadow-card has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full whitespace-nowrap bg-surface px-4 py-2 font-sans text-sm font-semibold text-accent shadow-card has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
             <CameraIcon className="size-5" />
-            {photoUrl ? "Change photo" : "Add a photo"}
+            {photoUrl ? "Change Photo" : "Add a Photo"}
             <input type="file" accept="image/*" onChange={choosePhoto} className="sr-only" />
           </label>
         </div>
@@ -554,7 +569,7 @@ export default function RecipeEditor({
               rows={1}
               placeholder="title"
               aria-label="Title"
-              className="paper-lines block w-full resize-none overflow-hidden bg-transparent pb-0 font-hand text-2xl text-ink outline-none placeholder:text-ink/30 [--line:3rem] md:text-3xl"
+              className="paper-lines block w-full resize-none overflow-hidden bg-transparent pb-0 font-hand text-2xl text-ink outline-none [--line:3rem] md:text-3xl"
             />
           </label>
           <fieldset className="grid w-full max-w-72 shrink-0 grid-cols-3 border border-mauve">
@@ -567,7 +582,7 @@ export default function RecipeEditor({
               ] as const
             ).map(([field, label, suffix], i) => (
               <label key={field} className={i > 0 ? "border-l border-mauve" : ""}>
-                <span className="label-caps block bg-mauve px-1 py-0.5 text-center !text-[0.55rem] !text-white">{label}</span>
+                <span className="label-caps block bg-mauve px-1 py-1 text-center !text-caps-sm !text-white">{label}</span>
                 <span className="flex items-baseline justify-center px-2">
                   <input
                     value={draft[field]}
@@ -576,7 +591,7 @@ export default function RecipeEditor({
                     aria-label={label}
                     className="h-12 w-12 bg-transparent text-center font-hand text-xl text-ink outline-none"
                   />
-                  {suffix && <span className="font-hand text-lg text-ink/70">{suffix}</span>}
+                  {suffix && <span className="font-hand text-lg text-ink">{suffix}</span>}
                 </span>
               </label>
             ))}
@@ -590,7 +605,7 @@ export default function RecipeEditor({
             {TAGS.map((t) => {
               const on = draft.tags.includes(t.id);
               return (
-                <label key={t.id} className="flex cursor-pointer items-center gap-1.5 py-1.5">
+                <label key={t.id} className="flex cursor-pointer items-center gap-2 py-2">
                   <input
                     type="checkbox"
                     checked={on}
@@ -609,7 +624,7 @@ export default function RecipeEditor({
                       />
                     )}
                   </svg>
-                  <span className={`label-caps !text-[0.6rem] ${on ? "!text-ink" : ""}`}>{t.label}</span>
+                  <span className={`label-caps !text-caps-sm ${on ? "!text-ink" : ""}`}>{t.label}</span>
                 </label>
               );
             })}
@@ -618,7 +633,7 @@ export default function RecipeEditor({
 
         {mode === "page" ? (
           <section className="mt-6" aria-label="Handwritten page">
-            <p className="mb-3 font-sans text-[14px] text-muted">
+            <p className="mb-3 font-sans text-sm text-muted">
               Write the ingredients and steps anywhere with the Apple Pencil; fingers scroll. The page is saved as the
               recipe&apos;s handwritten page. Groceries, Start Cooking and search use the lines, so add them on the
               lines if you want those.
@@ -655,7 +670,7 @@ export default function RecipeEditor({
                       }
                       placeholder={gi === 0 ? "section name (optional), e.g. marinade" : "section name, e.g. drizzle"}
                       aria-label={`Section ${gi + 1} name`}
-                      className={`${LINE} text-right !text-lg opacity-90`}
+                      className={`${LINE} text-right !text-lg`}
                     />
                     {rows.map((line, li) => (
                       <input
@@ -680,9 +695,9 @@ export default function RecipeEditor({
                 update({ groups: [...draft.groups, { name: "", lines: [] }] });
                 focusLine(formRef.current, `ing-${draft.groups.length}-0`);
               }}
-              className="font-hand text-lg text-ink/80 underline decoration-rule underline-offset-4"
+              className="font-hand text-lg text-ink underline decoration-rule underline-offset-4"
             >
-              + add a section
+              + Add a Section
             </button>
           </section>
 
@@ -697,7 +712,7 @@ export default function RecipeEditor({
               </div>
               <PlateSetting className="hidden h-12 w-24 md:block" />
             </div>
-            <p className="mt-1 font-sans text-[13px] text-label">
+            <p className="mt-1 font-sans text-sm text-label">
               Start a line with “-” (or tap ▷) for a sub-step. Tab and Shift+Tab work on a keyboard.
             </p>
             <ol className="mt-1">
@@ -707,7 +722,7 @@ export default function RecipeEditor({
                     type="button"
                     onClick={() => li < draft.directions.length && toggleKind(li)}
                     aria-label={line.kind === "step" ? "Make this a sub-step" : "Make this a step"}
-                    className="w-7 shrink-0 text-left font-hand text-lg text-ink/70"
+                    className="w-7 shrink-0 text-left font-hand text-lg text-ink"
                   >
                     {line.kind === "step" ? "▷" : "–"}
                   </button>
@@ -743,7 +758,7 @@ export default function RecipeEditor({
         )}
 
         <details className="mt-6 font-sans" open={Boolean(draft.author || draft.sourceName || draft.description)}>
-          <summary className="cursor-pointer text-[14px] font-semibold text-label">More details: by, from, description</summary>
+          <summary className="cursor-pointer text-sm font-semibold text-label">More details: by, from, description</summary>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             {(
               [
@@ -752,7 +767,7 @@ export default function RecipeEditor({
                 ["sourceUrl", "Link to the original"],
               ] as const
             ).map(([field, label]) => (
-              <label key={field} className="block text-[13px] text-label">
+              <label key={field} className="block text-sm text-label">
                 {label}
                 <input
                   value={draft[field]}
@@ -762,7 +777,7 @@ export default function RecipeEditor({
                 />
               </label>
             ))}
-            <label className="block text-[13px] text-label md:col-span-2">
+            <label className="block text-sm text-label md:col-span-2">
               Description
               <textarea
                 value={draft.description}
@@ -775,35 +790,29 @@ export default function RecipeEditor({
         </details>
 
         {error && (
-          <p role="alert" className="mt-6 rounded-2xl bg-field px-4 py-3 font-sans text-[15px] text-cover">
+          <p role="alert" className="mt-6 rounded-inner bg-field px-4 py-3 font-sans text-body text-cover">
             {error}
           </p>
         )}
 
         <div className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-divider bg-surface/95 px-4 navside:md:left-60 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] font-sans backdrop-blur">
+          {dirty && (
+            <p className="mx-auto mb-2 flex max-w-xl justify-center">
+              <span role="status" className="rounded-full bg-field px-3 py-1 text-xs font-semibold whitespace-nowrap text-fg">
+                Unsaved changes
+              </span>
+            </p>
+          )}
           <div className="mx-auto flex max-w-xl items-center gap-3">
             {recipe && (
-              <button type="button" onClick={remove} disabled={saving} className="px-2 text-[15px] text-cover disabled:opacity-50">
+              <button type="button" onClick={remove} disabled={saving} className="px-2 text-body whitespace-nowrap text-cover disabled:opacity-50">
                 Delete
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                // Opened straight onto this page (as the Home Screen app can be), there's nothing
-                // to go back to: go to the recipe, or the Library for a new one.
-                if (window.history.length > 1) router.back();
-                else router.push(path(recipe ? `/recipe/${recipe.slug}` : "/library"));
-              }}
-              className="h-[52px] flex-1 rounded-full border border-fg/30 text-[16px] font-semibold text-fg"
-            >
+            <button type="button" onClick={cancel} className="btn btn-secondary btn-bar flex-1">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={saving || !unlocked}
-              className="h-[52px] flex-1 rounded-full bg-accent text-[16px] font-semibold text-white disabled:opacity-50"
-            >
+            <button type="submit" disabled={saving || !unlocked} aria-busy={saving} className="btn btn-primary btn-bar flex-1">
               {saving ? "Saving…" : "Save"}
             </button>
           </div>
@@ -814,7 +823,7 @@ export default function RecipeEditor({
 
   if (!beside) return page;
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 px-3 pt-4 pb-32 md:pr-12 md:pl-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
+    <div className="mx-auto grid max-w-7xl gap-6 px-3 pt-4 pb-bar md:pr-12 md:pl-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
       {beside}
       {page}
     </div>
@@ -827,26 +836,26 @@ function PasteText({ onFill, hint }: { onFill: (text: string) => string; hint?: 
   const [status, setStatus] = useState("");
   return (
     <div className="mt-3 font-sans">
-      {hint && <p className="mb-2 text-[14px] text-muted">{hint}</p>}
+      {hint && <p className="mb-2 text-sm text-muted">{hint}</p>}
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={6}
         aria-label="Recipe text"
         placeholder={"recipe title\n\nIngredients\n2 lbs chicken thighs\n…\n\nDirections\n▷ marinate chicken\n- at least 30 min"}
-        className="block w-full rounded-2xl border border-divider bg-surface px-4 py-3 text-[15px] outline-none focus:border-accent"
+        className="block w-full rounded-inner border border-divider bg-surface px-4 py-3 text-base outline-none focus:border-accent"
       />
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <button
           type="button"
           disabled={!text.trim()}
           onClick={() => setStatus(onFill(text))}
-          className="rounded-full bg-accent px-5 py-2.5 text-[15px] font-semibold text-white disabled:opacity-50"
+          className="btn btn-primary"
         >
-          Fill in the page
+          Fill In the Page
         </button>
         {status && (
-          <p role="status" className="text-[14px] text-muted">
+          <p role="status" className="text-sm text-muted">
             {status}
           </p>
         )}
@@ -859,7 +868,7 @@ function WebNote({ start, onFill }: { start: Extract<EditorStart, { kind: "web" 
   const site = start.recipe.sourceName || start.url;
   if (start.recipe.found) {
     return (
-      <p role="status" className="mb-4 rounded-2xl bg-field px-4 py-3 font-sans text-[15px]">
+      <p role="status" className="mb-4 rounded-inner bg-field px-4 py-3 font-sans text-body">
         Read from {site}. Check each line against{" "}
         <a href={start.url} target="_blank" rel="noreferrer" className="font-semibold text-accent underline underline-offset-4">
           the original
@@ -869,7 +878,7 @@ function WebNote({ start, onFill }: { start: Extract<EditorStart, { kind: "web" 
     );
   }
   return (
-    <div className="mb-4 rounded-2xl bg-field px-4 py-3 font-sans text-[15px]">
+    <div className="mb-4 rounded-inner bg-field px-4 py-3 font-sans text-body">
       <p>
         {start.recipe.title
           ? `${site} doesn't publish its recipe in a form the site can read, so only the title and photo are filled in.`
@@ -896,7 +905,7 @@ function OriginalPanel({ file, onFill }: { file: File; onFill: (text: string) =>
   const pdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
   return (
     <aside className="font-sans lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] navside:lg:top-4 navside:lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto">
-      <div className="overflow-hidden rounded-2xl bg-surface shadow-card">
+      <div className="overflow-hidden rounded-card bg-surface shadow-card">
         {url &&
           (pdf ? (
             <iframe src={url} title="The original" className="h-[40vh] w-full lg:h-[60dvh]" />
@@ -905,16 +914,16 @@ function OriginalPanel({ file, onFill }: { file: File; onFill: (text: string) =>
             <img src={url} alt="The original recipe" className="max-h-[40vh] w-full object-contain lg:max-h-[60dvh]" />
           ))}
       </div>
-      <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
+      <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <span className="truncate">{file.name}, saved with the recipe as the original</span>
         {url && (
           <a href={url} target="_blank" rel="noreferrer" className="font-semibold text-accent underline underline-offset-4">
-            Open full size
+            Open Full Size
           </a>
         )}
       </p>
-      <section aria-labelledby="paste-heading" className="mt-4 rounded-2xl bg-field px-4 py-3">
-        <h2 id="paste-heading" className="text-[15px] font-semibold">
+      <section aria-labelledby="paste-heading" className="mt-4 rounded-inner bg-field px-4 py-3">
+        <h2 id="paste-heading" className="text-body font-semibold">
           Paste text
         </h2>
         <PasteText
@@ -934,18 +943,18 @@ function OriginalPanel({ file, onFill }: { file: File; onFill: (text: string) =>
 function HandwrittenPanel({ src, onFill }: { src: string; onFill: (text: string) => string }) {
   return (
     <aside className="font-sans lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] navside:lg:top-4 navside:lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto">
-      <div className="overflow-hidden rounded-2xl bg-surface shadow-card">
+      <div className="overflow-hidden rounded-card bg-surface shadow-card">
         {/* eslint-disable-next-line @next/next/no-img-element -- a Supabase public URL, shown as is */}
         <img src={src} alt="The handwritten page" className="max-h-[40vh] w-full object-contain lg:max-h-[60dvh]" />
       </div>
-      <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
+      <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <span>Your handwritten page. Type its lines on the page here.</span>
         <a href={src} target="_blank" rel="noreferrer" className="font-semibold text-accent underline underline-offset-4">
-          Open full size
+          Open Full Size
         </a>
       </p>
-      <section aria-labelledby="paste-hand" className="mt-4 rounded-2xl bg-field px-4 py-3">
-        <h2 id="paste-hand" className="text-[15px] font-semibold">
+      <section aria-labelledby="paste-hand" className="mt-4 rounded-inner bg-field px-4 py-3">
+        <h2 id="paste-hand" className="text-body font-semibold">
           Paste text
         </h2>
         <PasteText
