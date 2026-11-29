@@ -9,6 +9,7 @@ import { useUnlocked } from "../EditOnly";
 import GrocerySheet, { type GrocerySection } from "../kitchen/GrocerySheet";
 import { CloseIcon, MinusIcon, PlusIcon } from "../Icons";
 import Thumb from "../Thumb";
+import { BusyLabel, Skeleton } from "../Feedback";
 import { useBook } from "../BookContext";
 
 // This week's meals (docs/DESIGN.md "Home"): today and the next 6 days, each with recipes or a
@@ -114,7 +115,16 @@ export default function WeekPlan({ meals: initial, recipes }: { meals: Meal[] | 
           {error}
         </p>
       )}
-      <ol data-scroll-row className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 md:-mx-8 md:scroll-px-8 md:px-8">
+      <ol data-scroll-row aria-busy={days.length === 0 || undefined} className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 md:-mx-8 md:scroll-px-8 md:px-8">
+        {/* Until the browser's own date is known: seven day-shaped placeholders */}
+        {days.length === 0 &&
+          Array.from({ length: DAYS }, (_, i) => (
+            <li key={i} aria-hidden className="w-44 shrink-0 rounded-card bg-surface p-3 shadow-card md:w-56 md:p-4">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="mt-3 h-10 w-full" />
+              <Skeleton className="mt-3 h-4 w-12" />
+            </li>
+          ))}
         {days.map((day, i) => {
           const today = meals.filter((m) => m.day === day);
           return (
@@ -247,7 +257,9 @@ function AddMeal({
           </button>
           {noting ? (
             <button type="submit" form="meal-note" disabled={saving || !note.trim()} aria-busy={saving} className="btn btn-primary">
-              {saving ? "Adding…" : "Add Note"}
+              <BusyLabel busy={saving} busyText="Adding…">
+                Add Note
+              </BusyLabel>
             </button>
           ) : (
             <button
@@ -257,7 +269,9 @@ function AddMeal({
               onClick={() => picked && save({ recipeId: picked.id, servings: servings ?? undefined })}
               className="btn btn-primary"
             >
-              {saving ? "Adding…" : "Add Meal"}
+              <BusyLabel busy={saving} busyText="Adding…">
+                Add Meal
+              </BusyLabel>
             </button>
           )}
         </div>

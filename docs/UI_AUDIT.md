@@ -2,7 +2,7 @@
 
 The finance app's UI rules, applied to the recipe book without changing its look (docs/DESIGN.md
 stays: cream, green accent, handwriting, tab bar, iPad capsule). Every page and component was
-checked. Status: **batches 1–4 built 2026-11-24 (not deployed); 5–7 to do.** No sort control (Louis, 2026-11-24).
+checked. Status: **all seven batches built (1–4 on 2026-11-24, 5–7 on 2026-11-28), not deployed.** No sort control (Louis, 2026-11-24).
 
 Decisions (Louis, 2026-11-24):
 - **Book colors:** the category tabs keep their colors, with dark labels instead of white. The grey
@@ -10,6 +10,8 @@ Decisions (Louis, 2026-11-24):
 - **Library filters:** the category tabs and Favorites stay visible; tags go behind a Filters
   button with a count, removable chips and Clear All.
 - **Security policy:** `script-src 'self' 'unsafe-inline'`, so pages stay cached and offline.
+  The headers went into `next.config.ts` instead of `vercel.json` (2026-11-28): Vercel sends them the
+  same way, and `next start` serves them too, so the production build and the look check test them.
   Nonces would make every page render on each visit.
 - **Sheets:** Cancel and the main button go at the top right of the heading (below it on phones).
   The sticky bottom buttons on the recipe, writing and Start Cooking pages stay, as DESIGN.md fixes them.

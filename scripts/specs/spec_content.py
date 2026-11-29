@@ -6,9 +6,9 @@ Block types: ("h1", text) ("h2", text) ("p", text) ("bullets", [text, ...])
 """
 from xml.sax.saxutils import escape
 
-VERSION = "2.1"
-DATE = "November 24, 2026"
-DOC_TIMESTAMP = "2026-11-24T12:00:00Z"
+VERSION = "2.2"
+DATE = "November 28, 2026"
+DOC_TIMESTAMP = "2026-11-28T12:00:00Z"
 SITE = "https://ramiyas-recipes.vercel.app"
 
 FUNCTIONAL_FOOTER = f"Recipe Book  |  Functional Specification  |  Draft v{VERSION}"
@@ -19,7 +19,7 @@ LIVE = (f"Deployed at {SITE} (main at 19be9f4, 2026-10-29); checked in WebKit wi
         "headless Chrome; owner check on the iPad pending")
 LIVE_OWNER = f"Deployed at {SITE} (2026-10-29) and in use by the owner"
 CHECKED = "Deployed and verified 2026-10-27 by scripts/check-setup.sh against the live site (all checks pass)"
-UI_BUILT = ("Built 2026-11-24, not yet deployed; npm run check:ui passes (made-up data, Chrome and WebKit at "
+UI_BUILT = ("Built 2026-11-24 to 28, not yet deployed; npm run check:ui passes (made-up data, Chrome and WebKit at "
             "390, 768, 1024 and 1440px, 0 failures)")
 BUILT = ("Built 2026-10-29, not yet deployed; checked in WebKit with an iPad profile (and headless Chrome); "
          "owner check pending")
@@ -381,8 +381,11 @@ FUNCTIONAL = [
      "VoiceOver reads a recipe in order: title, stats, tags, ingredients, directions.",
      "Deployed; to verify with VoiceOver"),
     ("req", "FR-UX-004", "Feedback when saving",
-     "Saving, importing, uploading, favorites and meals show clear success and error messages; buttons are "
-     "disabled while working; failed check-offs and favorites roll back with a message that disappears by itself.",
+     "Saving, importing, uploading, favorites and meals show clear success and error messages. While working, "
+     "a button is disabled and shows a spinner (aria-busy); after success it shows “✓ Saved” for about two "
+     "seconds (Mark as Cooked, the cover photo), never after a failure. Errors stay until the next action; "
+     "success messages fade after about five seconds. Failed check-offs and favorites roll back. Pages that "
+     "load show grey placeholder shapes of their layout, with “Loading…” for screen readers (2026-11-28).",
      "A refused save shows “Editing is locked on this device. Unlock it in Settings.” and keeps the draft.",
      LIVE),
     ("req", "FR-UX-005", "One consistent design",
@@ -395,6 +398,13 @@ FUNCTIONAL = [
      "asks before discarding them. Animations stop under Reduce Motion.",
      "npm run check:ui reports 0 failures at 390, 768, 1024 and 1440px in Chrome and WebKit; its self-test "
      "catches every planted problem.",
+     UI_BUILT),
+    ("req", "FR-UX-006", "How to Use",
+     "The longer explanations live on one How to Use page (/help in each book, linked from Settings) with a "
+     "table of contents: adding recipes and pasting text, the Apple Pencil, cooking, the week and groceries, "
+     "the two books and keys, the Home Screen and offline. Other pages keep one line each, with a “How it "
+     "works” link where it helps.",
+     "Save from the web shows one line and How it works opens /help#adding.",
      UI_BUILT),
 
     ("h1", "11. Functional acceptance test matrix"),
@@ -453,8 +463,11 @@ FUNCTIONAL = [
           "labels on the category tabs); one button style and Title Case; sheet and panel actions at the top "
           "right; icons instead of text symbols; tabular numbers and real dates; Library Filters with chips; "
           "+ Add Item and + Add Note; Unsaved changes on the writing page (FR-UX-005). Not deployed yet."),
+    ("p", "Change log, 2026-11-28 (v2.2): UI batches 5–7: the How to Use page (FR-UX-006); spinners, “✓ Saved”, "
+          "errors that stay and success messages that fade, loading placeholders (FR-UX-004); sheets and opened "
+          "sections slide in; security headers. Not deployed yet."),
     ("p", "Queued (not scheduled): the write keys as passphrases; Next.js 16; optionally a custom book cover; "
-          "UI batches 5–7 (How to Use page, saving feedback and loading placeholders, security headers)."),
+          "after deploying the UI batches, the iPad checks in docs/HANDOFF.md."),
 
     ("h1", "Appendix A. Worked examples"),
     ("table", [2304, 6912], [
@@ -713,7 +726,13 @@ TECHNICAL = [
         ["Area", "Requirement"],
         ["Privacy", "No outside AI or transcription service; files go only to the project's Supabase Storage."],
         ["Security", "Public access is read-only at three levels (RLS, revoked privileges, function grants); "
-         "the write key stays in an httpOnly cookie and the Supabase secret store."],
+         "the write key stays in an httpOnly cookie and the Supabase secret store. Security headers on every "
+         "production response (next.config.ts, 2026-11-28): a Content-Security-Policy (scripts from the site "
+         "and Next's inline ones; connections to the site and the project's Supabase over https and wss; "
+         "pictures from the site, Supabase and https sites; fonts from the site; the site's service worker; "
+         "blob: frames; frame-ancestors 'none'), X-Frame-Options DENY, nosniff, "
+         "strict-origin-when-cross-origin, and a Permissions-Policy turning off camera, microphone, location, "
+         "payment and USB."],
         ["Browser", "Safari on iPad first; guard newer APIs (getCoalescedEvents, Wake Lock); focus changes "
          "happen during the key press so the iPad keyboard stays up; no Safari text selection on the Pencil page."],
         ["Offline", "Opened pages and pictures work without a connection; grocery check-offs queue."],
@@ -731,7 +750,11 @@ TECHNICAL = [
         ["npm run lint, npm test, production build", "No errors; 35 tests pass. Passed 2026-11-24."],
         ["npm run check:ui (--webkit)", "16 pages × 390/768/1024/1440px in Chrome and WebKit: no sideways scroll, "
          "contrast failures, wrapped labels, stuck placeholders, error banners, console errors or outside "
-         "requests; self-test catches every planted problem. Passed 2026-11-24 (128 page views, 0 failures)."],
+         "requests, missing security headers; self-test catches every planted problem. Passed 2026-11-28 (17 pages, "
+         "136 page views, 0 failures)."],
+        ["Security policy (production build)", "In Chrome and WebKit: recipe-site photo, blob frame, service "
+         "worker and Realtime allowed; outside script, outside call and framing by another site blocked. "
+         "Passed 2026-11-28."],
         ["Migrations 000–003 in PGlite", "Rules, permissions, cleanup and rollbacks. Passed 2026-10-29."],
         ["check-setup", "Public key reads; writes and uploads refused; save-recipe 401 without the key. Passed "
          "2026-10-27."],

@@ -8,6 +8,7 @@ import type { Recipe } from "@/lib/types";
 import GrocerySheet from "./GrocerySheet";
 import { useScale } from "./Scale";
 import { useBook } from "../BookContext";
+import { BusyLabel, useSaved } from "../Feedback";
 
 // The recipe's sticky bottom buttons: "Add to Groceries" (pick the lines you need, at the current
 // serving size) and "Start Cooking".
@@ -54,22 +55,35 @@ export default function KitchenButtons({ recipe }: { recipe: Recipe }) {
 export function MarkCooked({ id }: { id: string }) {
   const { id: book } = useBook();
   const router = useRouter();
-  const [state, setState] = useState("");
+  const [error, setError] = useState("");
+  const [saved, flash] = useSaved();
   const [saving, startSaving] = useTransition();
   return (
-    <button
-      type="button"
-      disabled={saving}
-      onClick={() =>
-        startSaving(async () => {
-          const r = await recordCooked(book, id);
-          setState(r.ok ? `Cooked ${r.timesCooked} time${r.timesCooked === 1 ? "" : "s"}` : r.error);
-          if (r.ok) router.refresh();
-        })
-      }
-      className="block w-full px-4 py-3 text-left text-body hover:bg-field disabled:opacity-60"
-    >
-      {state || (saving ? "Saving…" : "Mark as Cooked")}
-    </button>
+    <>
+      <button
+        type="button"
+        disabled={saving}
+        aria-busy={saving}
+        onClick={() =>
+          startSaving(async () => {
+            setError("");
+            const r = await recordCooked(book, id);
+            if (!r.ok) return setError(r.error);
+            flash();
+            router.refresh();
+          })
+        }
+        className="flex w-full items-center gap-2 px-4 py-3 text-left text-body hover:bg-field disabled:opacity-60"
+      >
+        <BusyLabel busy={saving} saved={saved}>
+          Mark as Cooked
+        </BusyLabel>
+      </button>
+      {error && (
+        <p role="alert" className="px-4 pb-3 text-sm text-cover">
+          {error}
+        </p>
+      )}
+    </>
   );
 }

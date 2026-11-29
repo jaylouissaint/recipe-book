@@ -11,7 +11,7 @@ const ITEMS = [
   { href: "/", label: "Home", Icon: HomeIcon, match: (p: string) => p === "/" },
   { href: "/library", label: "Library", Icon: BookIcon, match: (p: string) => p.startsWith("/library") || p === "/book" || p.startsWith("/category/") || p.startsWith("/recipe/") || p === "/new" },
   { href: "/groceries", label: "Groceries", Icon: CartIcon, match: (p: string) => p.startsWith("/groceries") },
-  { href: "/settings", label: "Settings", Icon: GearIcon, match: (p: string) => p.startsWith("/settings") },
+  { href: "/settings", label: "Settings", Icon: GearIcon, match: (p: string) => p.startsWith("/settings") || p.startsWith("/help") },
 ];
 
 // The menu's place on iPad and wider, like iPadOS's own tab bar: a floating capsule at the top

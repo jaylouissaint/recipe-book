@@ -194,8 +194,32 @@ Run each migration only once. A second run stops with an error like "column auth
   - **Checks:** lint passed, 35 tests passed, the production build passed (in the look check's copy), and `npm run check:ui -- --webkit` passed (128 page views). Screenshots reviewed at 390, 1024 and 1440px.
   - **Not yet tried by hand:** the + Add Item and + Add Note flows and the Cancel prompts with real typing on the iPad.
 
+- **UI consistency, batches 5–7 (2026-11-28, built, not yet deployed; docs/UI_AUDIT.md):**
+  - **How to Use** (`src/app/b/[book]/help/page.tsx`, linked from Settings): the longer explanations moved here, with a table of contents. Save from the web, Add from photos and the writing page's page mode keep one line plus a "How it works" link. The directions hint, the Paste text hints, Home's To finish note, the Settings key note and the offline strip are each one line now.
+  - **Feedback** (`src/components/Feedback.tsx`):
+    - `Spinner`, `BusyLabel` and `useSaved`: buttons show a spinner with `aria-busy` while working, then "✓ Saved" for 2 seconds (Mark as Cooked, the cover photo).
+    - `Notice` fades a success message after 5 seconds (Paste text's "Filled in…"); "No recipe found" stays.
+    - The star's error now stays until the next tap.
+    - `Skeleton` and `Loading` placeholders: `loading.tsx` for the recipe, Start Cooking, writing and book pages, plus the week strip, the pick-up card and the book view.
+  - **Motion:** sheets rise in, and opened sections slide in. Under Reduce Motion everything stops, and a notice simply shows.
+  - **Security headers** (`next.config.ts`, so `next start` and the look check serve exactly what Vercel sends; not in `next dev`):
+    - The Content-Security-Policy allows scripts from the site plus Next's inline ones, connections to the site and the project's Supabase (https and wss, read from `NEXT_PUBLIC_SUPABASE_URL` at build), pictures from the site, Supabase and any https site (web import previews), and fonts from the site only.
+    - It also allows the site's own service worker and blob: frames (PDF preview), and sets `frame-ancestors 'none'`.
+    - `X-Frame-Options: DENY`, `nosniff`, `strict-origin-when-cross-origin`, and a Permissions-Policy turning off camera, microphone, location, payment and USB (screen wake lock stays on).
+    - The look check now fails any page missing these headers.
+  - **Checks:**
+    - Lint passed, 35 tests passed, the production build passed, and `npm run check:ui -- --webkit` passed (136 page views, 0 failures, 0 warnings).
+    - Seen in scratch tests on the production build with made-up data:
+      - the spinner, "✓ Saved", and back to Mark as Cooked after 2 seconds;
+      - the star's error still showing after 5 seconds, then gone on the next tap;
+      - the week's placeholders.
+    - Security, in Chrome and WebKit:
+      - **Allowed:** a recipe-site photo, a blob frame, the service worker and Realtime.
+      - **Blocked:** an outside script, an outside call, and another site framing the page.
+  - **After deploying, try on the iPad:** Add a Cover Photo (taking a new photo from the picker), Start Cooking keeping the screen on, live updates, offline, and Save from the web showing the site's photo. Look in Safari for anything that stops loading.
+
 ## Next
-1. **UI batches 5–7** (docs/UI_AUDIT.md): the How to Use page, saving feedback and loading placeholders, security headers.
+1. **After deploying the UI batches:** the iPad checks listed above.
 2. **Try a real copy:** with both books unlocked on one device, a recipe's menu → "Copy to Jay's Recipes".
 
 ## Docket (queued, not scheduled)

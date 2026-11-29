@@ -8,6 +8,7 @@ import { scaleIngredient } from "@/lib/scale";
 import type { Recipe } from "@/lib/types";
 import { useUnlocked } from "../EditOnly";
 import { useBook } from "../BookContext";
+import { BusyLabel } from "../Feedback";
 
 // The "Add to Groceries" sheet: a recipe's ingredients (or a whole week's recipes, one section
 // each) at their serving sizes, all ticked, to untick what you already have.
@@ -89,7 +90,9 @@ export default function GrocerySheet({ sections, heading = "Add to Groceries", c
               aria-busy={adding}
               className="btn btn-primary tabular-nums"
             >
-              {adding ? "Adding…" : label}
+              <BusyLabel busy={adding} busyText="Adding…">
+                {label}
+              </BusyLabel>
             </button>
           )}
         </div>

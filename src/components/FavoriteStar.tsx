@@ -20,11 +20,13 @@ export default function FavoriteStar({ recipe }: { recipe: Recipe }) {
   const [error, setError] = useState("");
   const [saving, startSaving] = useTransition();
 
-  // A failed save's message goes away by itself, so it never stays over the cards.
+  // A failed save's message stays until the next tap anywhere (the next action), so it's never
+  // missed but never left over the cards either.
   useEffect(() => {
     if (!error) return;
-    const t = setTimeout(() => setError(""), 4000);
-    return () => clearTimeout(t);
+    const clear = () => setError("");
+    document.addEventListener("pointerdown", clear, { once: true });
+    return () => document.removeEventListener("pointerdown", clear);
   }, [error]);
 
   if (!unlocked) {
@@ -58,6 +60,7 @@ export default function FavoriteStar({ recipe }: { recipe: Recipe }) {
         type="button"
         onClick={toggle}
         disabled={saving}
+        aria-busy={saving}
         aria-pressed={on}
         aria-label={on ? `${recipe.title} is a favorite. Tap to take it off Favorites` : `Add ${recipe.title} to Favorites`}
         className="flex size-11 items-center justify-center rounded-full hover:bg-field disabled:opacity-60"

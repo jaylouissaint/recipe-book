@@ -2,8 +2,8 @@
 // The look check (docs/UI_AUDIT.md): builds the website against made-up data, opens every page at
 // 390, 768, 1024 and 1440px in the installed Chrome (and Safari's engine, WebKit, when it's
 // installed), saves a screenshot of each, and fails on sideways scrolling, low contrast, wrapped
-// labels, stuck loading placeholders, error messages, console errors or any request that leaves
-// this computer.
+// labels, stuck loading placeholders, error messages, console errors (including the security
+// policy's "Refused to…"), missing security headers or any request that leaves this computer.
 //
 //   npm run check:ui                  build, then check
 //   npm run check:ui -- --no-build    check the last build again
@@ -44,6 +44,7 @@ const PAGES = [
   "/book",
   "/groceries",
   "/settings",
+  "/help",
   "/recipe/sample-lemon-chicken",
   "/recipe/sample-cookies",
   "/recipe/sample-handwritten-soup",
@@ -163,6 +164,14 @@ async function checkPage(context, url, shot) {
     return null;
   });
   if (response && response.status() >= 400) problems.push({ check: "load", detail: `HTTP ${response.status()}` });
+  // The security headers (next.config.ts) must be on every page; a blocked script, picture or
+  // connection shows up as a "Refused to…" console error and fails the "console" check.
+  if (response && !flag("self-test")) {
+    const headers = response.headers();
+    for (const name of ["content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy", "permissions-policy"]) {
+      if (!headers[name]) problems.push({ check: "headers", detail: `missing ${name}` });
+    }
+  }
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(600);
   const { failures, warnings } = await page.evaluate(pageChecks);

@@ -9,6 +9,7 @@ import { useUnlocked } from "./EditOnly";
 import { LinkIcon } from "./Icons";
 import RecipeEditor, { type EditorStart } from "./RecipeEditor";
 import { useBook } from "./BookContext";
+import { BusyLabel } from "./Feedback";
 
 // Save from the web: paste a link, then review the recipe on the writing page.
 export default function WebImport({ initialUrl }: { initialUrl: string }) {
@@ -62,8 +63,10 @@ export default function WebImport({ initialUrl }: { initialUrl: string }) {
     <div className="mx-auto max-w-xl px-4 pt-12 pb-bar">
       <h1 className="font-serif text-4xl">Save from the web</h1>
       <p className="mt-2 text-body text-muted">
-        Paste a link to a recipe. Most recipe sites publish the recipe for search engines, and that&apos;s what gets read:
-        the title, photo, ingredients and steps. You check it on the writing page before it&apos;s saved.
+        Paste a link to a recipe, then check it before saving.{" "}
+        <Link href={path("/help#adding")} className="whitespace-nowrap text-accent underline underline-offset-4">
+          How it works
+        </Link>
       </p>
       {!unlocked && (
         <p role="status" className="mt-6 rounded-inner bg-field px-4 py-3 text-body">
@@ -96,9 +99,12 @@ export default function WebImport({ initialUrl }: { initialUrl: string }) {
         <button
           type="submit"
           disabled={reading || !unlocked || !link.trim()}
+          aria-busy={reading}
           className="btn btn-primary"
         >
-          {reading ? "Reading…" : "Get the Recipe"}
+          <BusyLabel busy={reading} busyText="Reading…">
+            Get the Recipe
+          </BusyLabel>
         </button>
       </form>
       {error && (

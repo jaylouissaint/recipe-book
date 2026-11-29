@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { type Cooking, type Opened, cooking as readCooking, lastOpened } from "@/lib/remember";
 import { useBook } from "../BookContext";
+import { Skeleton } from "../Feedback";
 
 // Home's first card: "Continue cooking" where Start Cooking was left (this browser), else the last
 // recipe opened, and a "Surprise me" button that opens a random recipe.
@@ -31,8 +32,15 @@ export default function PickUp({ recipes }: { recipes: { slug: string; title: st
   const o = state?.opened;
   return (
     <section aria-label="Pick up where you left off" className="flex items-center gap-3 rounded-card bg-surface px-4 py-3 shadow-card md:gap-4 md:p-6">
-      <div className="min-w-0 flex-1">
-        {c ? (
+      <div className="min-w-0 flex-1" aria-busy={state === null || undefined}>
+        {state === null ? (
+          // Until this browser's storage is read: a placeholder line
+          <>
+            <span className="sr-only">Loading…</span>
+            <Skeleton className="h-4 w-40 md:w-56" />
+            <Skeleton className="mt-2 hidden h-4 w-64 md:block" />
+          </>
+        ) : c ? (
           <>
             <p className="text-xs font-semibold tracking-widest text-muted uppercase">Continue cooking</p>
             <Link
@@ -55,7 +63,7 @@ export default function PickUp({ recipes }: { recipes: { slug: string; title: st
             {/* Phones: one slim line until there's something to pick up */}
             <p className="text-body text-muted md:hidden">Not sure what to cook?</p>
             <p className="hidden text-xs font-semibold tracking-widest text-muted uppercase md:block">Pick up where you left off</p>
-            <p className="mt-1 hidden text-body text-muted md:block">{state ? "Recipes you open or cook show up here." : " "}</p>
+            <p className="mt-1 hidden text-body text-muted md:block">Recipes you open or cook show up here.</p>
           </>
         )}
       </div>

@@ -29,9 +29,10 @@ export default function PhotoImport() {
     <div className="mx-auto max-w-xl px-4 pt-12 pb-bar">
       <h1 className="font-serif text-4xl">Add from photos</h1>
       <p className="mt-2 text-body text-muted">
-        Choose a photo of a recipe card or book page, or a PDF. It sits beside the writing page while you fill it in,
-        and it&apos;s kept with the recipe as the original. On an iPad you can copy the photo&apos;s text with Live Text
-        and paste it to fill in the page.
+        A photo of a recipe card or book page, or a PDF, kept with the recipe as the original.{" "}
+        <Link href={path("/help#adding")} className="whitespace-nowrap text-accent underline underline-offset-4">
+          How it works
+        </Link>
       </p>
       {!unlocked && (
         <p role="status" className="mt-6 rounded-inner bg-field px-4 py-3 text-body">

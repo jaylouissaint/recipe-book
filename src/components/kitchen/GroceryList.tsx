@@ -10,6 +10,7 @@ import { useUnlocked } from "../EditOnly";
 import { CartIcon, CloseIcon, PlusIcon } from "../Icons";
 import { useOnline } from "../Offline";
 import { useBook } from "../BookContext";
+import { Spinner } from "../Feedback";
 
 // Check-offs that couldn't be saved yet (no signal in the store), by item id. Kept in this browser
 // and sent when the connection is back; until then the list shows them as checked.
@@ -196,10 +197,11 @@ export default function GroceryList({ initial }: { initial: GroceryItem[] }) {
           <button
             type="submit"
             disabled={busy || !text.trim()}
+            aria-busy={busy}
             aria-label="Add to the list"
             className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-white disabled:opacity-40"
           >
-            <PlusIcon className="size-5" />
+            {busy ? <Spinner className="size-5" /> : <PlusIcon className="size-5" />}
           </button>
           <button
             type="button"

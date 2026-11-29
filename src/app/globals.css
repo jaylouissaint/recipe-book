@@ -153,6 +153,10 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* A notice that would end faded out simply shows, and is removed after five seconds. */
+  .fade-notice {
+    animation: none !important;
+  }
 }
 
 /* Buttons: one style, sized to its label, in two kinds. The main action is green (btn-primary),
@@ -218,6 +222,50 @@ body {
 }
 .slide-in {
   animation: slide-in 0.18s ease-out;
+}
+/* Expanding sections ("More details", "Paste a Recipe's Text") slide their content in too. */
+details[open] > :not(summary) {
+  animation: slide-in 0.18s ease-out;
+}
+
+/* Sheets and dialogs rise into place. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+dialog[open] {
+  animation: sheet-in 0.22s ease-out;
+}
+
+/* Success messages fade in, then away after about five seconds (Feedback.tsx removes them). */
+@keyframes notice {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.fade-notice {
+  animation: notice 5s ease-in-out forwards;
+}
+
+/* Loading placeholders: grey shapes of the page's layout, gently pulsing. */
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.55;
+  }
+}
+.skeleton {
+  background: var(--surface-muted);
+  border-radius: var(--radius-inner);
+  animation: pulse-soft 1.6s ease-in-out infinite;
 }
 
 /* Small letter-spaced caps printed on the book page (INGREDIENTS / DIRECTIONS) */

@@ -128,9 +128,7 @@ export default async function Home({ params }: { params: Promise<{ book: string 
             <h2 id="finish" className="text-2xl font-medium">
               To finish
             </h2>
-            <p className="mt-1 text-sm text-muted">
-              Written by hand only. Type their lines to scale them, add them to Groceries and cook with Start Cooking.
-            </p>
+            <p className="mt-1 text-sm text-muted">Written by hand, with no typed lines yet.</p>
             <ul className="mt-2 divide-y divide-divider">
               {toFinish.map((r) => (
                 <li key={r.id} className="flex items-center justify-between gap-3 py-2">

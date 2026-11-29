@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import BookSwitch from "@/components/BookSwitch";
+import Link from "next/link";
+import { ChevronRightIcon } from "@/components/Icons";
 import UnlockForm from "@/components/UnlockForm";
-import { BOOK_IDS } from "@/lib/books";
+import { BOOK_IDS, bookPath } from "@/lib/books";
+import { bookParam } from "@/lib/bookParam";
 
 export const metadata: Metadata = { title: "Settings" };
 
-export default function Settings() {
+export default async function Settings({ params }: { params: Promise<{ book: string }> }) {
+  const book = await bookParam(params);
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 md:px-8 md:py-12">
       <h1 className="font-serif text-4xl leading-none md:text-5xl">Settings</h1>
@@ -23,7 +27,7 @@ export default function Settings() {
           Editing
         </h2>
         <p className="mb-4 text-body text-muted">
-          Each book has its own write key, and a key only changes its own book. Keys stay on this device for a year.
+          Each book has its own write key.
         </p>
         <div className="divide-y divide-divider">
           {BOOK_IDS.map((book) => (
@@ -33,6 +37,16 @@ export default function Settings() {
           ))}
         </div>
       </section>
+      <Link
+        href={bookPath(book, "/help")}
+        className="flex items-center justify-between gap-3 rounded-card bg-surface p-6 shadow-card hover:bg-field"
+      >
+        <span>
+          <span className="block text-lg font-semibold">How to Use</span>
+          <span className="block text-body text-muted">Adding recipes, the Apple Pencil, cooking, groceries, keys and offline.</span>
+        </span>
+        <ChevronRightIcon className="size-5 shrink-0 text-muted" />
+      </Link>
     </main>
   );
 }

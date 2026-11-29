@@ -21,7 +21,7 @@ export default function Offline() {
       role="status"
       className="no-print fixed inset-x-0 top-0 z-60 bg-ink px-4 pt-[max(0.4rem,env(safe-area-inset-top))] pb-2 text-center text-sm text-white"
     >
-      You’re offline. Pages you’ve opened before still work, and grocery check-offs save when you’re back online.
+      You’re offline. Pages you’ve opened still work.
     </p>
   );
 }

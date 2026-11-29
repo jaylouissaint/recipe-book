@@ -25,6 +25,7 @@ import Spiral from "./Spiral";
 import { PlateSetting, RollingPin, WhiskAndSpoon } from "./Stickers";
 import type { BookId } from "@/lib/books";
 import { useBook } from "./BookContext";
+import { BusyLabel, Notice } from "./Feedback";
 
 // The writing page (docs/DESIGN.md): the book page from the sweet chili chicken photo as a form.
 // Every ruled line is its own text field, so Scribble on an iPad fills one line at a time.
@@ -634,9 +635,10 @@ export default function RecipeEditor({
         {mode === "page" ? (
           <section className="mt-6" aria-label="Handwritten page">
             <p className="mb-3 font-sans text-sm text-muted">
-              Write the ingredients and steps anywhere with the Apple Pencil; fingers scroll. The page is saved as the
-              recipe&apos;s handwritten page. Groceries, Start Cooking and search use the lines, so add them on the
-              lines if you want those.
+              Write anywhere with the Apple Pencil; fingers scroll.{" "}
+              <Link href={path("/help#pencil")} className="whitespace-nowrap text-accent underline underline-offset-4">
+                How it works
+              </Link>
             </p>
             <PencilPage
               strokes={ink}
@@ -713,7 +715,7 @@ export default function RecipeEditor({
               <PlateSetting className="hidden h-12 w-24 md:block" />
             </div>
             <p className="mt-1 font-sans text-sm text-label">
-              Start a line with “-” (or tap ▷) for a sub-step. Tab and Shift+Tab work on a keyboard.
+              Start a line with “-” for a sub-step.
             </p>
             <ol className="mt-1">
               {directionRows.map((line, li) => (
@@ -813,7 +815,7 @@ export default function RecipeEditor({
               Cancel
             </button>
             <button type="submit" disabled={saving || !unlocked} aria-busy={saving} className="btn btn-primary btn-bar flex-1">
-              {saving ? "Saving…" : "Save"}
+              <BusyLabel busy={saving}>Save</BusyLabel>
             </button>
           </div>
         </div>
@@ -854,11 +856,15 @@ function PasteText({ onFill, hint }: { onFill: (text: string) => string; hint?: 
         >
           Fill In the Page
         </button>
-        {status && (
-          <p role="status" className="text-sm text-muted">
-            {status}
-          </p>
-        )}
+        {/* "Filled in …" fades away; "No recipe found" stays until the next try. */}
+        {status &&
+          (status.startsWith("Filled in") ? (
+            <Notice message={status} onDone={() => setStatus("")} className="text-sm text-muted" />
+          ) : (
+            <p role="alert" className="text-sm text-cover">
+              {status}
+            </p>
+          ))}
       </div>
     </div>
   );
@@ -930,8 +936,8 @@ function OriginalPanel({ file, onFill }: { file: File; onFill: (text: string) =>
           onFill={onFill}
           hint={
             pdf
-              ? "Select the recipe's text in the PDF, copy it, and paste it here."
-              : "On an iPad or iPhone: touch and hold the text in the photo, tap Select All, then Copy, and paste it here. Or write it in yourself."
+              ? "Copy the recipe's text from the PDF and paste it here."
+              : "Copy the photo's text with Live Text and paste it here."
           }
         />
       </section>
@@ -959,7 +965,7 @@ function HandwrittenPanel({ src, onFill }: { src: string; onFill: (text: string)
         </h2>
         <PasteText
           onFill={onFill}
-          hint="Or on the iPad: touch and hold the writing in the picture, tap Select All, then Copy, and paste it here. Check each line after."
+          hint="Or copy the writing with Live Text and paste it here."
         />
       </section>
     </aside>

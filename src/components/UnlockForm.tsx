@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { lockEditing, unlockEditing } from "@/app/actions";
 import { BOOKS, type BookId } from "@/lib/books";
 import { useUnlocked } from "./EditOnly";
+import { BusyLabel } from "./Feedback";
 
 // Unlock editing for one book. Each book has its own write key, which only changes that book.
 export default function UnlockForm({ book }: { book: BookId }) {
@@ -24,6 +25,7 @@ export default function UnlockForm({ book }: { book: BookId }) {
         <button
           type="button"
           disabled={locking}
+          aria-busy={locking}
           onClick={() =>
             startLock(async () => {
               await lockEditing(book);
@@ -32,7 +34,9 @@ export default function UnlockForm({ book }: { book: BookId }) {
           }
           className="btn btn-secondary"
         >
-          {locking ? "Locking…" : "Lock"}
+          <BusyLabel busy={locking} busyText="Locking…">
+            Lock
+          </BusyLabel>
         </button>
       </div>
     );
@@ -59,9 +63,12 @@ export default function UnlockForm({ book }: { book: BookId }) {
         <button
           type="submit"
           disabled={unlocking}
+          aria-busy={unlocking}
           className="btn btn-primary"
         >
-          {unlocking ? "Checking…" : "Unlock"}
+          <BusyLabel busy={unlocking} busyText="Checking…">
+            Unlock
+          </BusyLabel>
         </button>
       </div>
       {state && !state.ok && (

@@ -6,6 +6,7 @@ import { type Block, type Page, bookOrder, contentsBlocks, continuedBlock, pack,
 import { ingredientText } from "@/lib/format";
 import type { Recipe } from "@/lib/types";
 import { BackIcon, ChevronRightIcon } from "../Icons";
+import { Loading, Skeleton } from "../Feedback";
 import Spiral from "../Spiral";
 import { SpoonAndWhisk } from "../Stickers";
 import BookBlock, { OpenRecipeLink } from "./BookBlocks";
@@ -354,7 +355,10 @@ export default function BookView({ recipes: unordered }: { recipes: Recipe[] }) 
             </div>
           </div>
         ) : (
-          <p className="absolute inset-0 flex items-center justify-center font-hand text-2xl text-muted">opening the book…</p>
+          // A page-shaped placeholder until the pages are measured.
+          <Loading className="absolute inset-0 flex items-center justify-center p-4 pr-12">
+            <Skeleton className="aspect-[39/50] h-full max-w-full rounded-small" />
+          </Loading>
         )}
 
         {/* Hidden copy of every block at the real page width, to measure line counts. The zero-size
