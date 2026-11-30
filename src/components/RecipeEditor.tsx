@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { copyWebPhoto, deleteRecipe, saveRecipe } from "@/app/actions";
-import { CATEGORIES, TAGS } from "@/lib/book";
+import { TAGS, tabClass, validCategory } from "@/lib/book";
 import {
   type DirectionLine,
   ingredientLine,
@@ -153,11 +153,14 @@ export default function RecipeEditor({
 }) {
   const router = useRouter();
   const unlocked = useUnlocked();
-  const { id: book, path } = useBook();
+  const { id: book, path, categories } = useBook();
   const formRef = useRef<HTMLFormElement>(null);
   const [id] = useState(() => recipe?.id ?? newId());
   const draftKey = draftKeyFor(recipe, start, book);
   const [draft, setDraft] = useState<Draft>(() => fromStart(start, recipe));
+  // The draft's category if the book still has it (a web import guesses "mains"; a category may have
+  // been deleted in Settings since), else the book's first.
+  const category = validCategory(categories, draft.category);
   const [restored, setRestored] = useState(false);
   const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null);
   const [error, setError] = useState("");
@@ -363,7 +366,7 @@ export default function RecipeEditor({
           servings: servings === 0 ? null : servings,
           prepMin,
           cookMin,
-          category: draft.category,
+          category,
           tags: draft.tags,
           notes: draft.notes.trim(),
           source:
@@ -499,12 +502,12 @@ export default function RecipeEditor({
         <fieldset className="mb-4 min-w-0 md:absolute md:top-24 md:-right-9 md:mb-0">
           <legend className="sr-only">Category</legend>
           <div className="flex flex-wrap gap-1 md:flex-col md:flex-nowrap md:gap-2">
-            {CATEGORIES.map((c) => {
-              const on = draft.category === c.slug;
+            {categories.map((c) => {
+              const on = category === c.slug;
               return (
                 <label
                   key={c.slug}
-                  className={`${c.tabClass} label-caps shrink-0 cursor-pointer rounded-small px-3 py-2 whitespace-nowrap !text-fg transition-transform has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink md:tab-vertical md:rounded-l-none md:px-2 md:py-6 ${
+                  className={`${tabClass(c.color)} label-caps shrink-0 cursor-pointer rounded-small px-3 py-2 whitespace-nowrap !text-fg transition-transform has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink md:tab-vertical md:rounded-l-none md:px-2 md:py-6 ${
                     on ? "ring-2 ring-ink/40 md:translate-x-1.5 md:ring-0" : "opacity-80 md:hover:translate-x-1"
                   }`}
                 >

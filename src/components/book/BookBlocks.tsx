@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CATEGORIES, TAGS, isFavorite, categoryBySlug } from "@/lib/book";
+import { TAGS, categoryBySlug, isFavorite, tabClass } from "@/lib/book";
 import { type Block, splitColumns } from "@/lib/bookLayout";
 import { ingredientText } from "@/lib/format";
 import { publicFileUrl } from "@/lib/storage";
@@ -129,12 +129,15 @@ export default function BookBlock({
   narrow,
   pageOf,
   onJump,
+  stickers = false,
 }: {
   block: Block;
   narrow: boolean;
+  stickers?: boolean; // the Directions stickers, only when the line above is free for them (BookView)
   pageOf: (r: Recipe) => number | undefined;
   onJump: (r: Recipe) => void;
 }) {
+  const { categories } = useBook();
   switch (block.kind) {
     case "header":
       return <Header recipe={block.recipe} />;
@@ -160,7 +163,7 @@ export default function BookBlock({
         </p>
       );
     case "dirLabel":
-      return <SectionLabel stickers>Directions</SectionLabel>;
+      return <SectionLabel stickers={stickers}>Directions</SectionLabel>;
     case "dirLine":
       return block.sub ? (
         <p className="pl-[2.6em] -indent-[0.8em] font-hand text-[1em] leading-(--line) text-ink">
@@ -200,10 +203,10 @@ export default function BookBlock({
         </h2>
       );
     case "contentsCategory": {
-      const c = categoryBySlug(block.slug) ?? CATEGORIES[0];
+      const c = categoryBySlug(categories, block.slug) ?? categories[0];
       return (
         <p className="flex h-(--line) items-end gap-[0.5em]">
-          <span aria-hidden className={`${c.tabClass} mb-[0.45em] inline-block size-[0.6em] rounded-full`} />
+          <span aria-hidden className={`${tabClass(c.color)} mb-[0.45em] inline-block size-[0.6em] rounded-full`} />
           <span className={`mb-[0.35em] text-[0.5em] ${LABEL}`}>{c.name}</span>
         </p>
       );

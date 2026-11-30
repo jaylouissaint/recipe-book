@@ -55,6 +55,8 @@ const PAGES = [
   "/new/photo",
   "/jay",
   "/jay/groceries",
+  "/jay/library",
+  "/jay/settings",
   "/jay/recipe/sample-tacos",
 ];
 

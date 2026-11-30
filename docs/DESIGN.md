@@ -65,15 +65,14 @@ The book-page tokens (ruled lines `#DDD8DC`, label gray `#717171`, mauve `#83718
 - **Layout:** an open two-page spread with the spiral down the middle on landscape screens (iPad landscape, desktop); one page with the spiral on its left edge on phones and portrait.
 - **What's in it:** the cover (the Home Screen icon's wooden spoon and whisk on cream ruled paper, 2026-10-29), then contents with page numbers, then recipes grouped by category in tab order.
 - **Getting around:** turn pages by swiping, with the arrow keys, or with the ‹ › buttons, with a page-turn animation (none with Reduce Motion). The colored category tabs on the outer edge jump to that section; contents entries jump to their recipe.
+- **Stickers:** the rolling pin by INGREDIENTS; the whisk and spoon and the plate setting stand up from DIRECTIONS into the empty line above it. When DIRECTIONS starts a page there's no line above, so that page goes without them (2026-11-29; they used to be cut in half).
 - **Links:** each recipe's first page has "open recipe →". The recipe view's menu has "Open in the book" (`/book#slug`).
 
-**Library ("My Recipes").** Serif title with the **List | Book** switch, a search pill ("Search your library") and a **Filters** button (the tags, with a count of those on; 2026-11-24). Active tags show as removable chips with **Clear All**, and "3 of 12 recipes" appears only while a filter hides something. Below the search, the four colored **category tabs and ★ Favorites** as filters, always showing (they were Home's shelves; `/library?category=mains` or `?favorites=1` opens with one on, and the old `/category/…` pages lead there). Then a list of white rounded cards. Each card has:
-- a photo thumbnail on the left: the recipe photo, else the handwritten page, else the original card, else a cream placeholder with the first letter in handwriting
-- a source line with a small icon (a link icon with the site name, a camera icon for "From a photo", a pencil icon for "Written by hand", or the cookbook name)
-- the title in handwriting
-- "by …" when there is an author
-- a small pot icon with a count: times cooked
-- a **star** in the top right corner: tapping it (unlocked devices) adds the recipe to Favorites on Home or takes it off; locked devices see the favorites' stars. Favorite is no longer a tag checkbox (2026-10-29)
+**Library ("My Recipes").** Serif title with the **List | Book** switch, a search pill ("Search your library") and a **Filters** button (the tags, with a count of those on; 2026-11-24). Active tags show as removable chips with **Clear All**, and "3 of 12 recipes" appears only while a filter hides something. Below the search, the four categories and Favorites as **collections**, always showing: a tile each, covered with that collection's newest recipe photo (its tab color when it has none), with its name and how many recipes (2026-11-29; they were colored tabs, and before that Home's shelves). Tapping one shows only those, with a green ring and check; on phones they scroll sideways ( `/library?category=mains` or `?favorites=1` opens with one on, and the old `/category/…` pages lead there). Then a list of white rounded cards. Each card has:
+- a photo thumbnail on the left: the recipe photo, else the handwritten page, else the original card, else the title's first letter in large handwriting on the category's tab color (cream if no category; 2026-11-29). The same placeholder shows on Home and the recipe page
+- the title in handwriting, first
+- one quiet line of facts below it, with no icons: where it's from (the site or cookbook name, "From a photo", "Written by hand", "From my recipe book"), "by …" when there is an author, and "Cooked 5×" once it has been cooked (2026-11-29)
+- a **star** in a small cream circle on the thumbnail's top right corner, the card's only icon (2026-11-29): tapping it (unlocked devices) adds the recipe to Favorites on Home or takes it off; locked devices see the favorites' stars. Favorite is no longer a tag checkbox (2026-10-29)
 
 Two columns on iPad, three on desktop.
 
@@ -85,11 +84,11 @@ Two columns on iPad, three on desktop.
 - **By and from:** "by Author" and "from Source" with underlined links.
 - **Stats:** a row of Servings, Prep and Cook, which also opens the serving scaler.
 - **Tags:** small pills.
+- **Notes** (2026-11-29): a white card under the stats, before the ingredients, so they're read before cooking. One note per line, newest first; **+ Add Note** (unlocked, top right) saves a line dated today ("Nov 29, 2026 — Used less sugar"). Lines without a date (older notes, or typed on the writing page) show as they are. They're the recipe's notes field, so the writing page and the book show the same lines.
 - **Ingredients:** a sans heading; group names in muted small caps; items in handwriting on plain cream lines with hairline dividers.
 - **Directions:** numbered steps in handwriting, with indented "–" sub-steps.
-- **Notes.**
 - **Bottom buttons:** sticky "Add to Groceries" (outline) and "Start Cooking" (filled green). A recipe written only on the Pencil page shows "Type the lines" there instead, which opens the writing page on the lines with the handwritten page beside them (with a Paste text box for Live Text).
-- **Wide screens:** ingredients sit in a left column and directions in a right one.
+- **Wide screens** (from 1024px: iPad sideways, desktop): ingredients sit in a left column and directions in a right one. The ingredients stay pinned beside the steps as you scroll (2026-11-29), scrolling on their own if longer than the screen, so you never scroll back up mid-step.
 
 **Writing page ("Enter your own", also Edit).** The book page from the sweet chili chicken photo:
 - a cream ruled page with "Add a photo" at the top right, the "recipe:" title line, the mauve stat box and the circle tag checkboxes (Quick & Easy, Slow Cooker, One Pot/Pan, Air Fryer, Veg; the rest were removed 2026-10-29)
@@ -112,7 +111,7 @@ Scribble works on the iPad in Safari: write with the Apple Pencil on any line an
 
 **Serving scaler.** − and + on the Servings box (or ×½ to ×4 for recipes without a serving count) rescale the ingredients with kitchen fractions (⅓ c × 1½ = ½ c), and Add to Groceries and Start Cooking use the scaled amounts.
 
-**Settings.** **Who's using this: Ramiya | Jay** switches the device to that book (Ramiya's Recipes or Jay's Recipes), each with its own recipes, groceries and week, and remembers it. **Editing** has a line per book: unlock it with that book's write key (a key only changes its own book), or lock it. Each book can have its own Home Screen shortcut, name and icon (Jay's: a blue jay). A **How to Use** row at the bottom opens the help page.
+**Settings.** **Who's using this: Ramiya | Jay** switches the device to that book (Ramiya's Recipes or Jay's Recipes), each with its own recipes, groceries and week, and remembers it. **Categories** (2026-11-30, migration 006): the book's own list in its order, each row with a drag handle (the arrow keys move it too), its color, name and recipe count, Edit (pencil) and Delete (trash). **+ Add Category** (top right) opens a form with a name (up to 30 letters) and one of eight tested tab colors (mustard, orange, pink, blue, mint, green, lilac, sand); a book can have up to 8. Renaming keeps the hidden slug, so recipes and `?category=` links keep working. Delete asks where to move its recipes ("Move its 4 recipes to [Mains]") and the last one can't be deleted. After a drag, "✓ Order saved" shows in the description. Locked devices see the list read-only. The order sets the book's order, its side tabs (they shrink and end in "…" when there are many), the contents and the Library's collections. **Editing** has a line per book: unlock it with that book's write key (a key only changes its own book), or lock it. Each book can have its own Home Screen shortcut, name and icon (Jay's: a blue jay). A **How to Use** row at the bottom opens the help page.
 
 **Home Screen app.** Added to the Home Screen, the site opens full screen like an app, with the whisk-and-spoon icon and the name "Ramiya’s Recipes": no Safari address bar or buttons. The tabs, back buttons and × get around; the writing page's Cancel goes back, or to the recipe or Library. It keeps its own storage apart from Safari, so editing is unlocked once inside it. Links to other websites open separately.
 

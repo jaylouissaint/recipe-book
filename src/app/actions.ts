@@ -94,6 +94,41 @@ export async function deleteRecipe(book: BookId, id: string): Promise<ActionResu
   }
 }
 
+// Categories (Settings; migration 006): add or edit one, put them in a new order, or delete one after
+// moving its recipes to another. Only the unlocked book's own categories can change.
+export async function saveCategory(
+  book: BookId,
+  category: { id?: string; name: string; color: string },
+): Promise<ActionResult<{ id: string }>> {
+  try {
+    const { category: saved } = await callSaveRecipe<{ category: { id: string } }>({ action: "category-save", category }, who(book));
+    refreshBook(book);
+    return { ok: true, id: saved.id };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+export async function reorderCategories(book: BookId, ids: string[]): Promise<ActionResult> {
+  try {
+    await callSaveRecipe({ action: "category-reorder", ids }, who(book));
+    refreshBook(book);
+    return { ok: true };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+export async function deleteCategory(book: BookId, id: string, moveTo: string): Promise<ActionResult<{ moved: number }>> {
+  try {
+    const { moved } = await callSaveRecipe<{ moved: number }>({ action: "category-delete", id, moveTo }, who(book));
+    refreshBook(book);
+    return { ok: true, moved };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
 // Copies a recipe into the other book, as a recipe of its own there (its photo, handwritten page and
 // original are shared, not duplicated). Needs the other book's key on this device: the copy is
 // saved with it. It starts with no times cooked and no favorite star.

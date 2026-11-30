@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import BookSwitch from "@/components/BookSwitch";
+import CategoriesEditor from "@/components/CategoriesEditor";
 import Link from "next/link";
 import { ChevronRightIcon } from "@/components/Icons";
 import UnlockForm from "@/components/UnlockForm";
 import { BOOK_IDS, bookPath } from "@/lib/books";
 import { bookParam } from "@/lib/bookParam";
+import { categoryCounts } from "@/lib/categories";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function Settings({ params }: { params: Promise<{ book: string }> }) {
   const book = await bookParam(params);
+  const counts = await categoryCounts(book);
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 md:px-8 md:py-12">
       <h1 className="font-serif text-4xl leading-none md:text-5xl">Settings</h1>
@@ -22,6 +25,7 @@ export default async function Settings({ params }: { params: Promise<{ book: str
         </p>
         <BookSwitch />
       </section>
+      <CategoriesEditor counts={counts} />
       <section aria-labelledby="editing" className="rounded-card bg-surface p-6 shadow-card">
         <h2 id="editing" className="mb-1 text-lg font-semibold">
           Editing

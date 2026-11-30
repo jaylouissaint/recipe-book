@@ -5,7 +5,8 @@
 // - contrast: visible text under 4.5:1 (3:1 for large text: 24px, or 18.66px bold), placeholders
 //   included. Disabled controls are exempt (WCAG). Text over a photo is skipped.
 // - wrapped: a button, toggle, status label, date or anything marked .nowrap runs onto two lines.
-//   Rows that are allowed to wrap (a long recipe title in a list) carry data-wrap="ok".
+//   Rows that are allowed to wrap (a long recipe title in a list, a card-shaped button) carry
+//   data-wrap="ok"; anything marked .nowrap inside one is still checked.
 // - loading: a placeholder (aria-busy="true" or .skeleton) is still showing.
 // - error-banner: a role="alert" message is showing.
 // - inner-scroll (warning): a panel scrolls sideways inside itself.
@@ -149,7 +150,7 @@ export function pageChecks() {
   };
   const oneLine = 'button, [role="button"], [role="radio"], [role="tab"], summary, time, .btn, .nowrap, [data-nowrap]';
   for (const el of document.body.querySelectorAll(oneLine)) {
-    if (el.closest('[data-wrap="ok"]') || !visible(el) || srOnly(el)) continue;
+    if ((el.closest('[data-wrap="ok"]') && !el.matches(".nowrap, [data-nowrap]")) || !visible(el) || srOnly(el)) continue;
     if (lines(el) > 1) failures.push({ check: "wrapped", detail: describe(el) });
   }
 

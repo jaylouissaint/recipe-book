@@ -218,9 +218,31 @@ Run each migration only once. A second run stops with an error like "column auth
       - **Blocked:** an outside script, an outside call, and another site framing the page.
   - **After deploying, try on the iPad:** Add a Cover Photo (taking a new photo from the picker), Start Cooking keeping the screen on, live updates, offline, and Save from the web showing the site's photo. Look in Safari for anything that stops loading.
 
+- **2026-11-29: Library and recipe page ideas from other recipe apps** (not deployed):
+  - **Library cards:** title first, then one line of facts with no icons ("Example Bakes · by … · Cooked 5×"); the star sits in a cream circle on the thumbnail's corner.
+  - **Placeholders:** recipes without a picture show a large handwritten initial on the category's tab color (Library, Home, the week, the recipe cover).
+  - **Collections:** the Library's category chips are now photo tiles (each one's newest recipe photo, else its tab color) with a count; Favorites too.
+  - **Notes card:** on the recipe page, under the stats; "+ Add Note" saves a line dated today at the top of the notes field (no database change).
+  - **Pinned ingredients:** from 1024px wide, the ingredients stay pinned beside the directions.
+  - **Book stickers:** the whisk and the plate by DIRECTIONS were cut in half (each block is clipped to its lines). They now stand up into the empty line above, and are left off when DIRECTIONS starts a page.
+  - **Look check:** `.nowrap` items are still checked inside `data-wrap="ok"` cards.
+  - **Checks:** lint, the 35 tests, the build and `check:ui --webkit` (136 page views, 0 failures) passed. A scratch test on the build saw Add Note send "Nov 29, 2026 — Used less sugar" above the old note, then "Saved", and the ingredients stay at 80px from the top while the steps scrolled at 1180×820.
+
+- **2026-11-30: categories you can edit** (not deployed; FR-LIB-003):
+  - **Settings → Categories,** per book (unlocked): + Add Category (a name and one of 8 tested colors, up to 8), rename or recolor (pencil), drag a row's handle to reorder (the arrow keys work too), and delete after choosing where its recipes move.
+  - **Data:** `supabase/migrations/006_categories.sql` (+ rollback) adds a `categories` table seeded with today's four for both books, drops the fixed-four rule on `recipes.category`, and adds `category_save` / `category_reorder` / `category_delete` (service role only) and Realtime.
+  - **Save function:** save-recipe has `category-save`, `category-reorder` and `category-delete`, and refuses a recipe whose category isn't in its book.
+  - **Where the list is read:** the layout loads it (`src/lib/categories.ts`) into `BookContext`. The book (order, side tabs, contents), the Library collections, the writing page's tabs, "in Mains" and the placeholders all read it. Before 006 runs, every book has the original four, and Settings says the database update is needed.
+  - **Deploy in this order:**
+    1. Run `006_categories.sql` in the SQL Editor.
+    2. `npm run deploy:functions`.
+    3. Commit and push the website.
+  - **Checks:** lint, the 35 tests, the build and `check:ui --webkit` passed: 152 page views, 0 failures (Jay's Library and Settings were added to the check, with a made-up "Breakfast" category). A scratch test against a pretend save-recipe sent the right requests for add, rename, a mouse drag, the arrow keys and delete-with-move. Not tested: the migration itself against a real database, and dragging with a finger on a real iPad.
+
 ## Next
-1. **After deploying the UI batches:** the iPad checks listed above.
-2. **Try a real copy:** with both books unlocked on one device, a recipe's menu → "Copy to Jay's Recipes".
+1. **Deploy categories:** run migration 006, then `npm run deploy:functions`, then push. On the iPad, add a category, drag it with a finger, and delete it, moving its recipes.
+2. **After deploying the UI batches:** the iPad checks listed above.
+3. **Try a real copy:** with both books unlocked on one device, a recipe's menu → "Copy to Jay's Recipes".
 
 ## Docket (queued, not scheduled)
 - **Custom book cover** (optional): the cover is now the Home Screen icon's wooden spoon and whisk on ruled paper (`SpoonAndWhisk` in `Stickers.tsx`, used by the `PageFace` cover in `src/components/book/BookView.tsx`). Swap it for an uploaded image or design if Louis wants one later.

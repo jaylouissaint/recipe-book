@@ -123,7 +123,7 @@ export const recipes = [
   recipe("jay", {
     slug: "sample-pancakes",
     title: "Sample pancakes",
-    category: "more",
+    category: "breakfast",
     servings: 2,
     ingredients: [["", [["1", "c", "flour"], ["1", "", "egg"]]]],
     steps: [["whisk"], ["fry in batches"]],
@@ -168,4 +168,12 @@ export const meals = [
   position,
 }));
 
-export const tables = { recipes, grocery_items: groceries, meal_plan: meals };
+// Each book's categories (migration 006): Ramiya's are the original four; Jay's has one added in
+// Settings ("Breakfast", with the pancakes in it) and its own order.
+const defaults = [["mains", "Mains", "mustard"], ["sides", "Sides", "orange"], ["desserts", "Desserts", "pink"], ["more", "More Recipes", "blue"]];
+export const categories = [
+  ...defaults.map(([slug, name, color], position) => ({ id: id(), book: "ramiya", slug, name, color, position })),
+  ...[["breakfast", "Breakfast", "mint"], ...defaults].map(([slug, name, color], position) => ({ id: id(), book: "jay", slug, name, color, position })),
+];
+
+export const tables = { recipes, grocery_items: groceries, meal_plan: meals, categories };

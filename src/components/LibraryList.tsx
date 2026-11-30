@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CATEGORIES, TAGS, isFavorite } from "@/lib/book";
+import { TAGS, isFavorite, tabClass } from "@/lib/book";
 import type { Recipe } from "@/lib/types";
-import { CloseIcon, FilterIcon, SearchIcon, StarIcon } from "./Icons";
+import { publicFileUrl } from "@/lib/storage";
+import { CheckIcon, CloseIcon, FilterIcon, SearchIcon, StarIcon } from "./Icons";
 import LibraryCard from "./LibraryCard";
+import { useBook } from "./BookContext";
 
 // Searches what's already on the page (title, ingredients, steps, tags). The database search
 // index takes over when the library gets large (website step R4).
@@ -22,6 +24,7 @@ function haystack(r: Recipe) {
 // The category tabs and Favorites sit above the list as filters (they were Home's shelves);
 // /library?category=mains and ?favorites=1 open with one already on.
 export default function LibraryList({ recipes }: { recipes: Recipe[] }) {
+  const { categories } = useBook();
   const [query, setQuery] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [category, setCategory] = useState<string | null>(null);
@@ -32,9 +35,9 @@ export default function LibraryList({ recipes }: { recipes: Recipe[] }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const c = params.get("category");
-    if (c && CATEGORIES.some((x) => x.slug === c)) setCategory(c);
+    if (c && categories.some((x) => x.slug === c)) setCategory(c);
     if (params.get("favorites")) setFavorites(true);
-  }, []);
+  }, [categories]);
 
   const indexed = useMemo(() => recipes.map((r) => ({ r, text: haystack(r) })), [recipes]);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -97,31 +100,53 @@ export default function LibraryList({ recipes }: { recipes: Recipe[] }) {
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Show">
-        {CATEGORIES.map((c) => {
-          const on = category === c.slug;
+      {/* Collections (2026-11-29): each category, and Favorites, as a tile covered with its newest
+          recipe photo (the category's tab color when it has none). Tapping one shows only those. */}
+      <ul
+        data-scroll-row
+        aria-label="Collections"
+        className="-mx-4 mt-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] md:overflow-visible md:px-0"
+      >
+        {[...categories.map((c) => ({ key: c.slug, name: c.name, tint: tabClass(c.color), star: false, of: (r: Recipe) => r.category === c.slug })),
+          { key: "favorites", name: "Favorites", tint: "bg-tab-mustard", star: true, of: isFavorite }].map((c) => {
+          const on = c.star ? favorites : category === c.key;
+          const inIt = recipes.filter(c.of);
+          const cover = inIt.filter((r) => r.photoPath).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
           return (
-            <button
-              key={c.slug}
-              type="button"
-              aria-pressed={on}
-              onClick={() => setCategory(on ? null : c.slug)}
-              className={`label-caps rounded-small px-4 py-2 whitespace-nowrap !text-caps ${on ? `${c.tabClass} !text-fg shadow-card` : "bg-surface !text-fg shadow-card"}`}
-            >
-              <span aria-hidden className={`mr-2 inline-block size-2 rounded-full align-middle ${on ? "bg-fg/70" : c.tabClass}`} />
-              {c.name}
-            </button>
+            <li key={c.key} className="w-36 shrink-0 snap-start md:w-auto">
+              <button
+                type="button"
+                aria-pressed={on}
+                data-wrap="ok"
+                onClick={() => (c.star ? setFavorites((f) => !f) : setCategory(on ? null : c.key))}
+                className={`block w-full overflow-hidden rounded-card bg-surface text-left shadow-card transition-transform hover:-translate-y-0.5 ${on ? "ring-3 ring-accent" : ""}`}
+              >
+                <span className={`relative block h-20 md:h-24 ${c.tint}`}>
+                  {cover && (
+                    // eslint-disable-next-line @next/next/no-img-element -- a Supabase public URL, shown as is
+                    <img src={publicFileUrl("photos", cover.photoPath!)} alt="" loading="lazy" className="size-full object-cover" />
+                  )}
+                  {c.star && !cover && <StarIcon filled className="absolute inset-0 m-auto size-8" />}
+                  {on && (
+                    <span className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-full bg-accent text-white">
+                      <CheckIcon className="size-4" />
+                    </span>
+                  )}
+                </span>
+                <span className="block px-3 pt-2 pb-3">
+                  <span className="nowrap flex items-center gap-2 text-sm font-semibold whitespace-nowrap text-fg">
+                    <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${c.tint}`} />
+                    {c.name}
+                  </span>
+                  <span className="nowrap block text-sm whitespace-nowrap text-muted tabular-nums">
+                    {inIt.length} {inIt.length === 1 ? "recipe" : "recipes"}
+                  </span>
+                </span>
+              </button>
+            </li>
           );
         })}
-        <button
-          type="button"
-          aria-pressed={favorites}
-          onClick={() => setFavorites((f) => !f)}
-          className={`label-caps rounded-small px-4 py-2 whitespace-nowrap !text-caps shadow-card ${favorites ? "bg-tab-mustard !text-fg" : "bg-surface !text-fg"}`}
-        >
-          <StarIcon filled className="-mt-1 mr-1 inline size-4" /> Favorites
-        </button>
-      </div>
+      </ul>
 
       {/* What's filtered, each removable, and how many recipes that leaves */}
       {(tags.length > 0 || shown.length < recipes.length) && (

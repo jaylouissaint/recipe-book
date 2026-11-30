@@ -8,6 +8,9 @@ import { useEffect } from "react";
 // Supabase Realtime (migration 003); the page also refreshes when it comes back to the front or the
 // connection comes back. A refresh keeps what's typed on the page and where it's scrolled to.
 const TABLES = ["recipes", "grocery_items", "meal_plan"];
+// Categories (migration 006) listen on their own channel, so a database without the table yet can't
+// stop the others' updates.
+const LATER_TABLES = ["categories"];
 
 export default function LiveUpdates() {
   const router = useRouter();
@@ -30,7 +33,13 @@ export default function LiveUpdates() {
       const channel = supabase.channel("recipe-book");
       for (const table of TABLES) channel.on("postgres_changes", { event: "*", schema: "public", table }, refresh);
       channel.subscribe();
-      stop = () => void supabase.removeChannel(channel);
+      const later = supabase.channel("recipe-book-categories");
+      for (const table of LATER_TABLES) later.on("postgres_changes", { event: "*", schema: "public", table }, refresh);
+      later.subscribe();
+      stop = () => {
+        void supabase.removeChannel(channel);
+        void supabase.removeChannel(later);
+      };
     });
 
     return () => {

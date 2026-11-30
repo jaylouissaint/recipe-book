@@ -11,6 +11,7 @@ export const metadata: Metadata = { title: "How to Use" };
 const SECTIONS = [
   { id: "adding", title: "Adding recipes" },
   { id: "pencil", title: "Writing with the Apple Pencil" },
+  { id: "categories", title: "Categories" },
   { id: "cooking", title: "Cooking" },
   { id: "week", title: "The week and groceries" },
   { id: "books", title: "Two books and write keys" },
@@ -97,6 +98,18 @@ export default async function Help({ params }: { params: Promise<{ book: string 
 
       <Section {...SECTIONS[2]}>
         <p>
+          Each book has its own categories: the colored tabs on the book&apos;s edge and the collections at the top of the
+          Library. In Settings, under <strong>Categories</strong>, + Add Category picks a name and a color (up to 8).
+          The pencil renames or recolors one; recipes and links to it keep working.
+        </p>
+        <p>
+          Drag a row by its handle to change the order; the book follows it. Deleting a category asks where to move its
+          recipes first, so none are lost. Changing categories needs the book&apos;s write key, like any other change.
+        </p>
+      </Section>
+
+      <Section {...SECTIONS[3]}>
+        <p>
           <strong>Servings.</strong> − and + on the Servings box rescale the ingredients with kitchen fractions. Add to
           Groceries and Start Cooking use the scaled amounts.
         </p>
@@ -108,7 +121,7 @@ export default async function Help({ params }: { params: Promise<{ book: string 
         <p>Home picks up where you left off: the step you stopped at, or the last recipe you opened, on this device.</p>
       </Section>
 
-      <Section {...SECTIONS[3]}>
+      <Section {...SECTIONS[4]}>
         <p>
           <strong>This week</strong> on Home holds today and the next six days. + Add puts a recipe (with how many it
           should serve) or a note on a day. Add the Week to Groceries adds every planned recipe&apos;s ingredients, one
@@ -121,7 +134,7 @@ export default async function Help({ params }: { params: Promise<{ book: string 
         </p>
       </Section>
 
-      <Section {...SECTIONS[4]}>
+      <Section {...SECTIONS[5]}>
         <p>
           Each book has its own recipes, groceries and week. In Settings, <strong>Who&apos;s using this</strong> switches
           this device to a book and remembers it, so the site opens there.
@@ -133,7 +146,7 @@ export default async function Help({ params }: { params: Promise<{ book: string 
         </p>
       </Section>
 
-      <Section {...SECTIONS[5]}>
+      <Section {...SECTIONS[6]}>
         <p>
           In Safari, tap Share, then Add to Home Screen. The book opens full screen like an app, with its own name and
           icon; each book can have its own shortcut. The Home Screen app keeps its own storage, so unlock editing once

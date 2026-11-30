@@ -1,4 +1,4 @@
-import { CATEGORIES } from "./book.ts"; // extension so node --test can run this file
+import { type Category, DEFAULT_CATEGORIES } from "./book.ts"; // extension so node --test can run this file
 import type { IngredientGroup, Recipe } from "./types";
 
 // The book view (docs/DESIGN.md "Book view"): every page is the same size and holds a whole number
@@ -83,17 +83,17 @@ export function continuedBlock(r: Recipe): Block {
 }
 
 // Recipes in book order: by category (the side tabs' order), then title.
-export function bookOrder(recipes: Recipe[]): Recipe[] {
+export function bookOrder(recipes: Recipe[], categories: Category[] = DEFAULT_CATEGORIES): Recipe[] {
   const rank = (slug: string) => {
-    const i = CATEGORIES.findIndex((c) => c.slug === slug);
-    return i < 0 ? CATEGORIES.length : i;
+    const i = categories.findIndex((c) => c.slug === slug);
+    return i < 0 ? categories.length : i;
   };
   return [...recipes].sort((a, b) => rank(a.category) - rank(b.category) || a.title.localeCompare(b.title));
 }
 
-export function contentsBlocks(recipes: Recipe[]): Block[] {
+export function contentsBlocks(recipes: Recipe[], categories: Category[] = DEFAULT_CATEGORIES): Block[] {
   const blocks: Block[] = [{ kind: "contentsTitle", key: "contents:title" }];
-  for (const c of CATEGORIES) {
+  for (const c of categories) {
     const inCategory = recipes.filter((r) => r.category === c.slug);
     if (inCategory.length === 0) continue;
     blocks.push({ kind: "contentsCategory", key: `contents:${c.slug}`, slug: c.slug });

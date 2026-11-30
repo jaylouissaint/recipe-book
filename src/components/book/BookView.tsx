@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES } from "@/lib/book";
+import { tabClass } from "@/lib/book";
 import { type Block, type Page, bookOrder, contentsBlocks, continuedBlock, pack, recipeBlocks } from "@/lib/bookLayout";
 import { ingredientText } from "@/lib/format";
 import type { Recipe } from "@/lib/types";
@@ -10,6 +10,7 @@ import { Loading, Skeleton } from "../Feedback";
 import Spiral from "../Spiral";
 import { SpoonAndWhisk } from "../Stickers";
 import BookBlock, { OpenRecipeLink } from "./BookBlocks";
+import { useBook } from "../BookContext";
 
 // The book view: fixed-size pages you flip through like the spiral book. One page at a time on
 // phones and portrait iPads; an open two-page spread (spiral down the middle) when there's room.
@@ -64,7 +65,8 @@ function prefersReducedMotion() {
 }
 
 export default function BookView({ recipes: unordered }: { recipes: Recipe[] }) {
-  const recipes = useMemo(() => bookOrder(unordered), [unordered]);
+  const { categories } = useBook();
+  const recipes = useMemo(() => bookOrder(unordered, categories), [unordered, categories]);
   const areaRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState<{ w: number; h: number } | null>(null);
@@ -86,10 +88,10 @@ export default function BookView({ recipes: unordered }: { recipes: Recipe[] }) 
   // ---- every block, measured once per page size (after the fonts load, so wrapping is right)
   const narrow = geo?.narrow ?? false;
   const allBlocks = useMemo(() => {
-    const list: Block[] = [...contentsBlocks(recipes)];
+    const list: Block[] = [...contentsBlocks(recipes, categories)];
     for (const r of recipes) list.push(...recipeBlocks(r, narrow, ingredientText), continuedBlock(r));
     return list;
-  }, [recipes, narrow]);
+  }, [recipes, narrow, categories]);
   // Measured again whenever the hidden copy changes size, which includes a late-loading font.
   useEffect(() => {
     const el = measureRef.current;
@@ -128,7 +130,7 @@ export default function BookView({ recipes: unordered }: { recipes: Recipe[] }) 
     const firstPage = new Map<string, number>();
     if (!geo || !heights) return { pages: [] as Page[], firstPage };
     const lines = lineCount;
-    const contents = pack(contentsBlocks(recipes), lines, geo.capacity);
+    const contents = pack(contentsBlocks(recipes, categories), lines, geo.capacity);
     const out: Page[] = [{ kind: "cover" }];
     contents.forEach((blocks) => out.push({ kind: "contents", blocks, number: out.length }));
     for (const r of recipes) {
@@ -140,7 +142,7 @@ export default function BookView({ recipes: unordered }: { recipes: Recipe[] }) 
     // An open book ends on a full spread.
     if (geo.spread && out.length % 2 === 0) out.push({ kind: "blank", number: out.length });
     return { pages: out, firstPage };
-  }, [geo, heights, recipes, lineCount]);
+  }, [geo, heights, recipes, lineCount, categories]);
 
   // ---- views: one page, or two-page spreads with the cover alone on the right
   const spread = geo?.spread ?? false;
@@ -332,8 +334,9 @@ export default function BookView({ recipes: unordered }: { recipes: Recipe[] }) 
               </div>
 
               {/* Category tabs on the outer edge */}
-              <nav aria-label="Book sections" className="absolute top-[12%] left-full z-20 flex flex-col gap-2">
-                {CATEGORIES.map((c) => {
+              {/* Up to 8 (Settings); with many, they share the edge and long names end in "…" */}
+              <nav aria-label="Book sections" className="absolute top-[12%] bottom-[4%] left-full z-20 flex flex-col gap-2">
+                {categories.map((c) => {
                   const p = firstOfCategory(c.slug);
                   const on = c.slug === activeCategory;
                   return (
@@ -343,7 +346,8 @@ export default function BookView({ recipes: unordered }: { recipes: Recipe[] }) 
                       disabled={p === undefined}
                       onClick={() => p !== undefined && jumpTo(p)}
                       aria-current={on ? "true" : undefined}
-                      className={`${c.tabClass} label-caps tab-vertical rounded-r-small px-2 py-4 !text-caps-sm !text-fg shadow-sm transition-transform disabled:opacity-40 ${
+                      title={c.name}
+                      className={`${tabClass(c.color)} label-caps tab-vertical min-h-12 shrink truncate rounded-r-small px-2 py-4 !text-caps-sm !text-fg shadow-sm transition-transform disabled:opacity-40 ${
                         on ? "translate-x-1" : "hover:translate-x-0.5"
                       }`}
                     >
@@ -461,15 +465,21 @@ function PageFace({
       }}
     >
       {page.kind !== "blank" &&
-        page.blocks.map((b) => (
-          <div
-            key={b.key}
-            className="flow-root overflow-hidden"
-            style={{ height: lineCount(b) * geo.line }}
-          >
-            <BookBlock block={b} narrow={geo.narrow} pageOf={pageOf} onJump={onJump} />
-          </div>
-        ))}
+        page.blocks.map((b, i) => {
+          // Each block is clipped to its lines, except the Directions label when the empty line above
+          // it is on the same page: its stickers stand up into that line (2026-11-29; they used to be
+          // cut in half). At the top of a page there's no room, so it goes without them.
+          const stickers = b.kind === "dirLabel" && page.blocks[i - 1]?.kind === "gap";
+          return (
+            <div
+              key={b.key}
+              className={`flow-root ${stickers ? "relative z-10" : "overflow-hidden"}`}
+              style={{ height: lineCount(b) * geo.line }}
+            >
+              <BookBlock block={b} narrow={geo.narrow} pageOf={pageOf} onJump={onJump} stickers={stickers} />
+            </div>
+          );
+        })}
       {page.kind === "recipe" && page.first && (
         <div className="absolute" style={{ bottom: geo.line * 0.45, [outer === "left" ? "right" : "left"]: outer === "left" ? padRight : padLeft }}>
           <OpenRecipeLink recipe={page.recipe} />

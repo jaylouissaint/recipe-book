@@ -6,9 +6,9 @@ Block types: ("h1", text) ("h2", text) ("p", text) ("bullets", [text, ...])
 """
 from xml.sax.saxutils import escape
 
-VERSION = "2.2"
-DATE = "November 28, 2026"
-DOC_TIMESTAMP = "2026-11-28T12:00:00Z"
+VERSION = "2.3"
+DATE = "November 30, 2026"
+DOC_TIMESTAMP = "2026-11-30T12:00:00Z"
 SITE = "https://ramiyas-recipes.vercel.app"
 
 FUNCTIONAL_FOOTER = f"Recipe Book  |  Functional Specification  |  Draft v{VERSION}"
@@ -193,14 +193,15 @@ FUNCTIONAL = [
     ("h1", "5. Library, book view and recipe view"),
     ("req", "FR-LIB-001", "Library",
      "Library (“My Recipes”) lists every recipe as a white card: a thumbnail (photo, else the handwritten page, "
-     "else the original card's photo, else a cream placeholder with the first letter), a source line with an "
-     "icon, the title in handwriting, “by Author”, the times-cooked count, and a favorite star in the top right "
-     "corner (tap to add to or take off Favorites, unlocked only; locked devices see the favorites' stars). "
-     "Search finds titles, ingredients, steps and tags. Below the search, the four colored category tabs and "
-     "★ Favorites are filters that always show; the Filters button (with a count of the tags that are on) holds "
+     "else the original card's photo, else the first letter in large handwriting on the category's tab color), "
+     "the title in handwriting, one line of facts without icons (the source, “by Author”, “Cooked 5×”), and a "
+     "favorite star in a small cream circle on the thumbnail's corner (tap to add to or take off Favorites, unlocked only; locked devices see the favorites' stars). "
+     "Search finds titles, ingredients, steps and tags. Below the search, the four categories and Favorites "
+     "show as collections: tiles covered with each one's newest recipe photo (else its tab color), with a "
+     "count; tapping one filters the list; the Filters button (with a count of the tags that are on) holds "
      "the tags. Active tags show as removable chips with Clear All, and “3 of 12 recipes” shows only while a "
      "filter hides something (2026-11-24). Two columns on iPad, three on desktop.",
-     "Searching “lime” leaves only recipes with lime; ★ Favorites leaves only favorites; tapping a star does "
+     "Searching “lime” leaves only recipes with lime; the Favorites collection leaves only favorites; tapping a star does "
      "not open the recipe.",
      LIVE),
     ("req", "FR-LIB-002", "List | Book",
@@ -212,10 +213,24 @@ FUNCTIONAL = [
      "to a section; contents entries jump to a recipe; a recipe with only a handwritten page shows the page.",
      "In landscape the cover sits alone on the right; turning shows pages 1–2; Mains jumps to the first main.",
      LIVE),
+    ("req", "FR-LIB-003", "Categories you can edit",
+     "Each book has its own categories (migration 006), edited in Settings → Categories on an unlocked device: "
+     "+ Add Category (a name up to 30 letters and one of eight tested tab colors; up to 8 per book), rename or "
+     "recolor (the slug recipes store never changes, so recipes and ?category= links keep working), drag a row's "
+     "handle to reorder (the arrow keys too), and delete after choosing where its recipes move (the last one "
+     "can't be deleted). The order sets the book's order, side tabs and contents, and the Library's "
+     "collections. Before migration 006 runs, every book has the original four. save-recipe refuses a recipe "
+     "whose category isn't in its book.",
+     "Adding “Breakfast” (mint) shows a Breakfast tab in the book and a Breakfast collection; deleting it with "
+     "one recipe moved to Mains leaves that recipe under Mains.",
+     "Built 2026-11-30, not yet deployed; needs migration 006 and save-recipe redeployed. Checked with "
+     "npm run check:ui and a scratch test against a pretend save-recipe (made-up data)."),
     ("req", "FR-VIEW-001", "Recipe view",
      "Back, share and menu at the top; the cover photo shown whole at its own shape (never cropped); the title "
      "in large handwriting; “by” and “from” links; “in Mains” (opens the Library filtered); servings (the "
-     "scaler), prep and cook; tags; ingredients by group; numbered directions with “–” sub-steps; notes. "
+     "scaler), prep and cook; tags; notes in a card before the ingredients (newest first; + Add Note, "
+     "unlocked, saves a line dated today); ingredients by group; numbered directions with “–” sub-steps. "
+     "From 1024px wide the ingredients stay pinned beside the directions while they scroll. "
      "Add to Groceries and Start Cooking stay at the bottom. The menu: Open in the book, View handwritten "
      "page, View the original, and (unlocked) Edit recipe and Mark as cooked. A handwritten-only recipe shows "
      "its handwritten page in place of the ingredients and directions, and Type the lines in place of the "
@@ -466,6 +481,10 @@ FUNCTIONAL = [
     ("p", "Change log, 2026-11-28 (v2.2): UI batches 5–7: the How to Use page (FR-UX-006); spinners, “✓ Saved”, "
           "errors that stay and success messages that fade, loading placeholders (FR-UX-004); sheets and opened "
           "sections slide in; security headers. Not deployed yet."),
+    ("p", "Change log, 2026-11-30 (v2.3): Library cards (one facts line, star on the picture, category-color "
+          "placeholders), photo collections, recipe notes up front with + Add Note, pinned ingredients beside the "
+          "directions from 1024px, whole stickers in the book; categories you can add, rename, recolor, reorder "
+          "and delete per book (FR-LIB-003, migration 006). Not deployed yet."),
     ("p", "Queued (not scheduled): the write keys as passphrases; Next.js 16; optionally a custom book cover; "
           "after deploying the UI batches, the iPad checks in docs/HANDOFF.md."),
 
@@ -621,7 +640,7 @@ TECHNICAL = [
          "/new, /new/web, /new/photo, /recipe/[slug]/edit (?lines=1)."],
         ["Kitchen", "kitchen/GrocerySheet (shared by recipe and week), GroceryList (offline check-off queue), "
          "CookMode (/recipe/[slug]/cook?scale=&step=), Scale."],
-        ["Settings", "/settings: Unlock / Lock editing."],
+        ["Settings", "/settings: Who's using this, Categories (CategoriesEditor), Unlock / Lock editing, How to Use."],
     ]),
 
     ("h1", "5. Core Data Model"),
@@ -634,6 +653,10 @@ TECHNICAL = [
         ["ingredient_groups / ingredients", "Groups by position; ingredients keep quantity as written, unit, item."],
         ["step_groups / steps", "▷ steps and their “–” sub-steps by position."],
         ["grocery_items", "id, text, recipe_id → recipes (on delete set null), checked, position, created_at."],
+        ["categories", "id uuid, book, slug (unique per book, never changes), name (unique per book, 1–30), "
+         "color (one of the eight tab colors), position, created_at. Public read; written only by category_save, "
+         "category_reorder and category_delete (service role, through save-recipe). recipes.category holds a slug "
+         "from its book's list (migration 006 dropped the fixed four)."],
         ["meal_plan", "id, day date, recipe_id → recipes (on delete cascade), note, servings (1–100 or null for "
          "the recipe's own), position, created_at; a row needs a recipe or a note. plan_add also clears days "
          "more than 31 days old."],

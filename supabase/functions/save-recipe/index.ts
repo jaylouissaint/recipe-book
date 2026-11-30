@@ -17,6 +17,10 @@
 //   { "action": "groceries-clear", "onlyChecked": true }
 //   { "action": "plan-add", "day": "2026-10-30", "recipeId"?: "<uuid>", "note"?: "leftovers", "servings"?: 6 }
 //   { "action": "plan-remove", "id": "<meal uuid>" }
+//   { "action": "category-save", "category": { "id"?: "<uuid>", "name": "Breakfast", "color": "mint" } }
+//     -> adds a category at the end (no id), or renames / recolors one (migration 006)
+//   { "action": "category-reorder", "ids": ["<uuid>", ...] }  -> every category of the book, in order
+//   { "action": "category-delete", "id": "<uuid>", "moveTo": "<uuid>" } -> moves its recipes, then deletes
 //
 // WRITE_KEY and WRITE_KEY_JAY are set with `supabase secrets set` (npm run setup:supabase and
 // npm run setup:jay-key). SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are
@@ -45,6 +49,14 @@ const UPLOAD_TYPES: Record<string, string[]> = {
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// The category functions' own messages are written for people; a rule the database enforces
+// (a color that isn't offered, a name that's too long) gets a plain one instead.
+function friendly(message: string) {
+  if (/violates check constraint/.test(message)) return "That name or color can't be used. Try another.";
+  if (/duplicate key/.test(message)) return "There's already a category with that name.";
+  return message;
+}
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -95,6 +107,13 @@ Deno.serve(async (req) => {
     case "save": {
       if (typeof body.recipe !== "object" || body.recipe === null) {
         return json({ error: "recipe is required" }, 400);
+      }
+      // The category must be one of this book's (migration 006). Before 006 runs there's no list to
+      // check against, and the database still only accepts the four.
+      const category = (body.recipe as { category?: unknown }).category;
+      const { data: cats, error: catError } = await supabase.from("categories").select("slug").eq("book", book);
+      if (!catError && cats.length && !cats.some((c) => c.slug === category)) {
+        return json({ error: "That category isn't in this book. Pick another one." }, 400);
       }
       const { data, error } = await supabase.rpc("save_recipe", { payload: { ...(body.recipe as object), book } });
       if (error) return json({ error: error.message }, 400);
@@ -183,6 +202,31 @@ Deno.serve(async (req) => {
       const { error } = await supabase.rpc("plan_remove", { item_id: body.id });
       if (error) return json({ error: error.message }, 400);
       return json({ ok: true });
+    }
+
+    case "category-save": {
+      const c = body.category as { id?: unknown; name?: unknown; color?: unknown } | null;
+      if (typeof c !== "object" || c === null || typeof c.name !== "string" || typeof c.color !== "string") {
+        return json({ error: "category needs a name and a color" }, 400);
+      }
+      if (c.id !== undefined && !isUuid(c.id)) return json({ error: "id must be a category uuid" }, 400);
+      const { data, error } = await supabase.rpc("category_save", { b: book, payload: { id: c.id ?? null, name: c.name, color: c.color } });
+      if (error) return json({ error: friendly(error.message) }, 400);
+      return json({ category: data });
+    }
+
+    case "category-reorder": {
+      if (!Array.isArray(body.ids) || !body.ids.every(isUuid)) return json({ error: "ids must be category uuids" }, 400);
+      const { error } = await supabase.rpc("category_reorder", { b: book, ids: body.ids });
+      if (error) return json({ error: friendly(error.message) }, 400);
+      return json({ ok: true });
+    }
+
+    case "category-delete": {
+      if (!isUuid(body.id) || !isUuid(body.moveTo)) return json({ error: "id and moveTo must be category uuids" }, 400);
+      const { data, error } = await supabase.rpc("category_delete", { b: book, cid: body.id, move_to: body.moveTo });
+      if (error) return json({ error: friendly(error.message) }, 400);
+      return json({ moved: data });
     }
 
     default:

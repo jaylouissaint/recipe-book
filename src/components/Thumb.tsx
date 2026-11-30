@@ -1,8 +1,13 @@
+"use client";
+
 import { publicFileUrl } from "@/lib/storage";
+import { categoryBySlug, tabClass } from "@/lib/book";
 import type { Recipe } from "@/lib/types";
+import { useBook } from "./BookContext";
 
 // Recipe picture: the photo, else the handwritten page (Pencil page mode), else the original
-// card's photo, else a cream card with faint ruled lines and the title's first letter in handwriting.
+// card's photo, else the title's first letter in large handwriting on the category's tab color (cream
+// when the category is unknown), so a book with few photos still looks deliberate.
 export function pictureUrl(recipe: Recipe, { handwriting = true } = {}): string {
   const original = recipe.originalFilePath && /\.(jpe?g|png)$/i.test(recipe.originalFilePath) ? recipe.originalFilePath : "";
   const page = handwriting && recipe.handwritingPath?.endsWith(".png") ? recipe.handwritingPath : "";
@@ -12,6 +17,7 @@ export function pictureUrl(recipe: Recipe, { handwriting = true } = {}): string 
 }
 
 export default function Thumb({ recipe, className = "" }: { recipe: Recipe; className?: string }) {
+  const { categories } = useBook();
   const src = pictureUrl(recipe);
   if (src) {
     return (
@@ -25,10 +31,12 @@ export default function Thumb({ recipe, className = "" }: { recipe: Recipe; clas
     );
   }
   const initial = recipe.title.trim().charAt(0).toUpperCase();
+  const category = categoryBySlug(categories, recipe.category);
+  const tint = category ? tabClass(category.color) : "bg-field";
   return (
     <div
       aria-hidden
-      className={`paper-lines flex items-center justify-center overflow-hidden rounded-inner bg-field [--line:1.1rem] [container-type:inline-size] ${className}`}
+      className={`flex items-center justify-center overflow-hidden rounded-inner ${tint} [container-type:inline-size] ${className}`}
     >
       <span className="thumb-initial font-hand text-ink">
         {initial}

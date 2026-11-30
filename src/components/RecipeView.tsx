@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { TAGS, categoryBySlug } from "@/lib/book";
+import { TAGS } from "@/lib/book";
 import { siteName } from "@/lib/format";
 import { publicFileUrl } from "@/lib/storage";
 import type { Recipe } from "@/lib/types";
+import CategoryLink from "./CategoryLink";
 import CopyToBook from "./CopyToBook";
 import CoverPhoto from "./CoverPhoto";
 import EditOnly from "./EditOnly";
 import { BackIcon, MenuIcon } from "./Icons";
 import KitchenButtons, { MarkCooked } from "./kitchen/KitchenButtons";
 import { ScaledIngredients, ScaleProvider, ServingsStat } from "./kitchen/Scale";
+import RecipeNotes from "./RecipeNotes";
 import RememberRecipe from "./RememberRecipe";
 import ShareButton from "./ShareButton";
 import SourceLine from "./SourceLine";
@@ -26,7 +28,6 @@ function Stat({ label, value }: { label: string; value: string }) {
 // The reading view: the Deglaze recipe layout, with the recipe itself in handwriting on cream.
 export default function RecipeView({ recipe, book }: { recipe: Recipe; book: BookId }) {
   const path = (p: string) => bookPath(book, p);
-  const category = categoryBySlug(recipe.category);
   const handwrittenOnly =
     Boolean(recipe.handwritingPath?.endsWith(".png")) && !recipe.ingredientGroups.length && !recipe.stepGroups.length;
   const tagLabels = TAGS.filter((t) => recipe.tags.includes(t.id)).map((t) => t.label);
@@ -105,11 +106,7 @@ export default function RecipeView({ recipe, book }: { recipe: Recipe; book: Boo
         ) : (
           <SourceLine recipe={recipe} className="!text-body" />
         )}
-        {category && (
-          <Link href={path(`/library?category=${category.slug}`)} className="text-body text-muted underline underline-offset-4">
-            in {category.name}
-          </Link>
-        )}
+        <CategoryLink slug={recipe.category} />
         {recipe.timesCooked > 0 && (
           <span className="text-body whitespace-nowrap text-muted tabular-nums">
             cooked {recipe.timesCooked} {recipe.timesCooked === 1 ? "time" : "times"}
@@ -136,6 +133,8 @@ export default function RecipeView({ recipe, book }: { recipe: Recipe; book: Boo
         </ul>
       )}
 
+      <RecipeNotes recipe={recipe} />
+
       {handwrittenOnly ? (
         // Written on the page with the Pencil: the page itself is the recipe.
         <section aria-label="Handwritten page" className="mt-8 border-t border-divider pt-6">
@@ -148,7 +147,12 @@ export default function RecipeView({ recipe, book }: { recipe: Recipe; book: Boo
         </section>
       ) : (
         <div className="mt-8 grid gap-x-12 gap-y-8 border-t border-divider pt-6 lg:grid-cols-[2fr_3fr]">
-          <section aria-labelledby="ingredients">
+          {/* Side by side from 1024px (iPad sideways, desktop): the ingredients stay pinned beside the
+              steps, scrolling on their own if they're longer than the screen (2026-11-29). */}
+          <section
+            aria-labelledby="ingredients"
+            className="lg:sticky lg:top-20 lg:max-h-[calc(100dvh-var(--spacing-bar)-5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain"
+          >
             <h2 id="ingredients" className="text-2xl font-medium">
               Ingredients
             </h2>
@@ -183,15 +187,6 @@ export default function RecipeView({ recipe, book }: { recipe: Recipe; book: Boo
             </ol>
           </section>
         </div>
-      )}
-
-      {recipe.notes && (
-        <section aria-labelledby="notes" className="mt-8 border-t border-divider pt-6">
-          <h2 id="notes" className="text-2xl font-medium">
-            Notes
-          </h2>
-          <p className="mt-3 font-hand text-xl leading-8 text-ink">{recipe.notes}</p>
-        </section>
       )}
 
       {handwrittenOnly ? <TypeTheLines href={path(`/recipe/${recipe.slug}/edit?lines=1`)} /> : <KitchenButtons recipe={recipe} />}

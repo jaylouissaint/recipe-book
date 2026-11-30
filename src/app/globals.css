@@ -31,6 +31,11 @@
   --tab-blue: #9fb4bf;
   --tab-mustard: #ddaa3a;
   --tab-orange: #ee9a78;
+  /* More tab colors for categories added in Settings (CATEGORY_COLORS in src/lib/book.ts) */
+  --tab-mint: #a9d3cf;
+  --tab-green: #9cc8a2;
+  --tab-lilac: #c9b6d9;
+  --tab-sand: #dcc59a;
   --ring: #b9b9bd;
   --star-edge: #a9791a; /* outline of a filled favorite star: 3.9:1 on white */
 
@@ -64,6 +69,10 @@
   --color-tab-blue: var(--tab-blue);
   --color-tab-mustard: var(--tab-mustard);
   --color-tab-orange: var(--tab-orange);
+  --color-tab-mint: var(--tab-mint);
+  --color-tab-green: var(--tab-green);
+  --color-tab-lilac: var(--tab-lilac);
+  --color-tab-sand: var(--tab-sand);
   --color-ring: var(--ring);
   --color-star-edge: var(--star-edge);
   --color-sticker-mint: var(--sticker-mint);
@@ -301,7 +310,7 @@ dialog[open] {
 
 /* A recipe card's placeholder letter, sized to its box (Thumb.tsx) */
 .thumb-initial {
-  font-size: min(42cqw, 7rem);
+  font-size: min(60cqw, 9rem);
   line-height: 1;
 }
 

@@ -161,3 +161,16 @@ export const StarIcon = ({ filled = false, ...p }: Props & { filled?: boolean })
     />
   </Icon>
 );
+
+// The drag handle on a row that can be reordered (Settings → Categories)
+export const GripIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth="3" />
+  </Icon>
+);
+
+export const TrashIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+  </Icon>
+);

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import AppNav from "@/components/AppNav";
 import { BookProvider } from "@/components/BookContext";
 import { BOOKS, BOOK_IDS, isBook } from "@/lib/books";
+import { listCategories } from "@/lib/categories";
 
 // Every page, once per book (docs/HANDOFF.md "Who's using this"). src/middleware.ts maps Ramiya's
 // addresses (/library) and Jay's (/jay/library) onto these pages.
@@ -36,8 +37,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BookLayout({ children, params }: Props & { children: React.ReactNode }) {
   const { book } = await params;
   if (!isBook(book)) notFound();
+  // The book's categories (Settings), shared with every page below through BookContext.
+  const categories = await listCategories(book);
   return (
-    <BookProvider book={book}>
+    <BookProvider book={book} categories={categories}>
       {/* Each book's handwriting: Ramiya's own in her book (globals.css), Patrick Hand in Jay's */}
       <div className={`navside:md:flex ${book === "ramiya" ? "hand-ramiya" : ""}`}>
         <AppNav />

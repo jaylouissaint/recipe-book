@@ -10,7 +10,8 @@ import { useUnlocked } from "./EditOnly";
 import { useBook } from "./BookContext";
 import { StarIcon } from "./Icons";
 
-// The favorite star in the corner of a Library card. Tapping it on an unlocked device adds the
+// The favorite star on the corner of a Library card's picture, in a small cream circle so it reads
+// on any photo or tint (a 44px tap area around a 32px circle). Tapping it on an unlocked device adds the
 // recipe to Favorites on Home (or takes it off); locked devices just see the favorites' stars.
 export default function FavoriteStar({ recipe }: { recipe: Recipe }) {
   const unlocked = useUnlocked();
@@ -32,7 +33,9 @@ export default function FavoriteStar({ recipe }: { recipe: Recipe }) {
   if (!unlocked) {
     return on ? (
       <span className="flex size-11 items-center justify-center">
-        <StarIcon filled />
+        <span className="flex size-8 items-center justify-center rounded-full bg-page shadow-card">
+          <StarIcon filled className="size-5" />
+        </span>
         <span className="sr-only">Favorite</span>
       </span>
     ) : null;
@@ -63,12 +66,14 @@ export default function FavoriteStar({ recipe }: { recipe: Recipe }) {
         aria-busy={saving}
         aria-pressed={on}
         aria-label={on ? `${recipe.title} is a favorite. Tap to take it off Favorites` : `Add ${recipe.title} to Favorites`}
-        className="flex size-11 items-center justify-center rounded-full hover:bg-field disabled:opacity-60"
+        className="group flex size-11 items-center justify-center rounded-full disabled:opacity-60"
       >
-        <StarIcon filled={on} className={`size-6 ${on ? "" : "text-muted"}`} />
+        <span className="flex size-8 items-center justify-center rounded-full bg-page shadow-card group-hover:bg-field">
+          <StarIcon filled={on} className={`size-5 ${on ? "" : "text-muted"}`} />
+        </span>
       </button>
       {error && (
-        <p role="alert" className="pointer-events-none absolute top-11 right-0 z-10 w-60 rounded-inner bg-surface px-3 py-2 text-sm text-cover shadow-card">
+        <p role="alert" className="pointer-events-none absolute top-11 left-0 z-10 w-60 rounded-inner bg-surface px-3 py-2 text-sm text-cover shadow-card">
           {error}
         </p>
       )}
