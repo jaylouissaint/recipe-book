@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { BackIcon } from "@/components/Icons";
-import { BOOKS, bookPath } from "@/lib/books";
+import { BOOKS } from "@/lib/books";
 import { bookParam } from "@/lib/bookParam";
 
 export const metadata: Metadata = { title: "How to Use" };
 
 // How to Use (docs/UI_AUDIT.md batch 5): every longer explanation lives here, so the other pages keep
-// one line each. Linked from Settings, and from the pages whose explanations moved here.
+// one line each. Opened from the ? at the top right and the book menu, and from the pages whose
+// explanations moved here.
 const SECTIONS = [
   { id: "adding", title: "Adding recipes" },
   { id: "pencil", title: "Writing with the Apple Pencil" },
@@ -34,10 +33,6 @@ export default async function Help({ params }: { params: Promise<{ book: string 
   const other = BOOKS[book === "ramiya" ? "jay" : "ramiya"].name;
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 md:px-8 md:py-12">
-      <Link href={bookPath(book, "/settings")} className="-ml-2 inline-flex items-center gap-1 rounded-full py-2 pr-3 pl-1 text-body text-muted hover:text-fg">
-        <BackIcon className="size-5" />
-        Settings
-      </Link>
       <h1 className="font-serif text-4xl leading-none md:text-5xl">How to Use</h1>
 
       <nav aria-label="Contents" className="rounded-card bg-surface p-6 shadow-card">
@@ -136,12 +131,13 @@ export default async function Help({ params }: { params: Promise<{ book: string 
 
       <Section {...SECTIONS[5]}>
         <p>
-          Each book has its own recipes, groceries and week. In Settings, <strong>Who&apos;s using this</strong> switches
-          this device to a book and remembers it, so the site opens there.
+          The round badge at the top right, with the book&apos;s initial, opens the book menu: switch to {other},
+          Account, Settings and How to Use. Each book has its own recipes, groceries and week. In Account,{" "}
+          <strong>Who&apos;s using this</strong> switches this device to a book and remembers it, so the site opens there.
         </p>
         <p>
           Everyone can read; changing a book needs its <strong>write key</strong>, entered once per device under Editing
-          in Settings. A key only changes its own book, and it stays on the device for a year (or until you lock it).
+          in Account. A key only changes its own book, and it stays on the device for a year (or until you lock it).
           With both books unlocked, a recipe&apos;s menu can copy it to {other}.
         </p>
       </Section>

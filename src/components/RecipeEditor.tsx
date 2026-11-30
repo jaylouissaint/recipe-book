@@ -447,8 +447,8 @@ export default function RecipeEditor({
       {!unlocked && (
         <p role="status" className="mb-4 rounded-inner bg-field px-4 py-3 text-body">
           Editing is locked on this device, so this recipe can&apos;t be saved yet.{" "}
-          <Link href={path("/settings")} className="font-semibold text-accent underline underline-offset-4">
-            Unlock in Settings
+          <Link href={path("/account")} className="font-semibold text-accent underline underline-offset-4">
+            Unlock in Account
           </Link>
         </p>
       )}

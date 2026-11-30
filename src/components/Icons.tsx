@@ -174,3 +174,26 @@ export const TrashIcon = (p: Props) => (
     <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
   </Icon>
 );
+
+// How to Use (the top right of every page)
+export const HelpIcon = (p: Props) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.3-1.2.9-1.2 1.6v.6M12 17.2h.01" />
+  </Icon>
+);
+
+// Account (who's using this, write keys)
+export const PersonIcon = (p: Props) => (
+  <Icon {...p}>
+    <circle cx="12" cy="8.5" r="3.8" />
+    <path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5" />
+  </Icon>
+);
+
+// Switch to the other book
+export const SwapIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M7 7h12l-3-3M17 17H5l3 3" />
+  </Icon>
+);

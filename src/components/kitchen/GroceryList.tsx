@@ -173,8 +173,8 @@ export default function GroceryList({ initial }: { initial: GroceryItem[] }) {
       {!unlocked && (
         <p className="mb-4 rounded-inner bg-field px-4 py-3 text-body">
           This is the list read-only.{" "}
-          <Link href={path("/settings")} className="font-semibold text-accent underline underline-offset-4">
-            Unlock in Settings
+          <Link href={path("/account")} className="font-semibold text-accent underline underline-offset-4">
+            Unlock in Account
           </Link>{" "}
           to check things off and add to it.
         </p>

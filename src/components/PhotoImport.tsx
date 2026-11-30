@@ -37,8 +37,8 @@ export default function PhotoImport() {
       {!unlocked && (
         <p role="status" className="mt-6 rounded-inner bg-field px-4 py-3 text-body">
           Editing is locked on this device.{" "}
-          <Link href={path("/settings")} className="font-semibold text-accent underline underline-offset-4">
-            Unlock in Settings
+          <Link href={path("/account")} className="font-semibold text-accent underline underline-offset-4">
+            Unlock in Account
           </Link>
         </p>
       )}

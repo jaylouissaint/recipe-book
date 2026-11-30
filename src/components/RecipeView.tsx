@@ -39,7 +39,7 @@ export default function RecipeView({ recipe, book }: { recipe: Recipe; book: Boo
   return (
     <ScaleProvider base={recipe.servings}>
     <article className="mx-auto max-w-5xl px-4 pb-bar md:px-8">
-      <header className="no-print sticky top-0 z-10 -mx-4 flex items-center justify-between bg-page px-2 py-2 md:-mx-8 md:px-6 md:py-4 navside:md:py-2">
+      <header className="no-print sticky top-0 z-10 md:top-16 navside:md:top-0 -mx-4 flex items-center justify-between bg-page px-2 py-2 md:-mx-8 md:px-6 md:py-4 navside:md:py-2">
         <Link href={path("/library")} aria-label="Back to library" className="rounded-full p-2 hover:bg-field">
           <BackIcon />
         </Link>
@@ -151,7 +151,7 @@ export default function RecipeView({ recipe, book }: { recipe: Recipe; book: Boo
               steps, scrolling on their own if they're longer than the screen (2026-11-29). */}
           <section
             aria-labelledby="ingredients"
-            className="lg:sticky lg:top-20 lg:max-h-[calc(100dvh-var(--spacing-bar)-5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain"
+            className="lg:sticky lg:top-36 lg:max-h-[calc(100dvh-var(--spacing-bar)-9rem)] navside:lg:top-20 navside:lg:max-h-[calc(100dvh-var(--spacing-bar)-5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain"
           >
             <h2 id="ingredients" className="text-2xl font-medium">
               Ingredients

@@ -31,7 +31,7 @@ export async function callSaveRecipe<T = Record<string, unknown>>(
   who: { book: BookId } | { key: string },
 ): Promise<T> {
   const writeKey = "key" in who ? who.key : (await cookies()).get(keyCookie(who.book))?.value;
-  if (!writeKey) throw new WriteError("Editing is locked on this device. Unlock it in Settings.", 401);
+  if (!writeKey) throw new WriteError("Editing is locked on this device. Unlock it in Account (the round badge at the top right).", 401);
   const res = await fetch(FUNCTION_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-write-key": writeKey },
@@ -41,7 +41,7 @@ export async function callSaveRecipe<T = Record<string, unknown>>(
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const message =
-      res.status === 401 ? "The write key on this device isn't accepted. Unlock again in Settings." : data.error;
+      res.status === 401 ? "The write key on this device isn't accepted. Unlock again in Account." : data.error;
     throw new WriteError(message ?? `Saving failed (${res.status})`, res.status);
   }
   return data as T;

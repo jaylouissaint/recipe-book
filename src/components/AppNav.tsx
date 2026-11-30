@@ -5,14 +5,15 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { fromPath } from "@/lib/books";
 import { useBook } from "./BookContext";
-import { BookIcon, CartIcon, GearIcon, HomeIcon, SidebarIcon } from "./Icons";
+import BookMenu, { HelpButton } from "./BookMenu";
+import { BookIcon, CartIcon, HelpIcon, HomeIcon, SidebarIcon } from "./Icons";
 
 const ITEMS = [
   { href: "/", label: "Home", Icon: HomeIcon, match: (p: string) => p === "/" },
   { href: "/library", label: "Library", Icon: BookIcon, match: (p: string) => p.startsWith("/library") || p === "/book" || p.startsWith("/category/") || p.startsWith("/recipe/") || p === "/new" },
   { href: "/groceries", label: "Groceries", Icon: CartIcon, match: (p: string) => p.startsWith("/groceries") },
-  { href: "/settings", label: "Settings", Icon: GearIcon, match: (p: string) => p.startsWith("/settings") || p.startsWith("/help") },
 ];
+// Account, Settings and How to Use live in the book menu at the top right (BookMenu, 2026-11-30).
 
 // The menu's place on iPad and wider, like iPadOS's own tab bar: a floating capsule at the top
 // centre, or a sidebar (the sidebar button switches; remembered in this browser, applied before
@@ -73,6 +74,19 @@ export default function AppNav() {
         </div>
       </div>
 
+      {/* Top right, beside the capsule: How to Use and the book menu */}
+      <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-4 z-30 hidden items-center gap-1 rounded-full bg-field/85 p-1 shadow-card ring-1 ring-black/5 backdrop-blur-md md:flex md:right-8 navside:md:hidden">
+        <HelpButton className="!size-10" />
+        <BookMenu />
+      </div>
+
+      {/* Phones: the same two at the top right, scrolling away with the page (not on recipe and
+          writing pages, which have their own top bar) */}
+      <div className={`flex justify-end gap-1 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden ${onRecipe ? "hidden" : ""}`}>
+        <HelpButton />
+        <BookMenu />
+      </div>
+
       {/* Sidebar */}
       <div className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-divider bg-surface px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-8 navside:md:flex">
         <div className="mb-8 flex items-center justify-between gap-2 px-3">
@@ -106,6 +120,19 @@ export default function AppNav() {
             </Link>
           );
         })}
+        <div className="mt-auto flex flex-col gap-1 border-t border-divider pt-4">
+          <Link
+            href={link("/help")}
+            aria-current={pathname.startsWith("/help") ? "page" : undefined}
+            className={`flex items-center gap-3 rounded-inner px-3 py-3 text-body ${
+              pathname.startsWith("/help") ? "bg-field font-semibold text-accent" : "text-muted hover:bg-field hover:text-fg"
+            }`}
+          >
+            <HelpIcon />
+            How to Use
+          </Link>
+          <BookMenu up wide />
+        </div>
       </div>
 
       {/* Phones: bottom tab bar */}

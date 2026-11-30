@@ -4,7 +4,7 @@ import Link from "next/link";
 import { BOOKS, BOOK_IDS, bookPath } from "@/lib/books";
 import { useBook } from "./BookContext";
 
-// Settings' "Who's using this": opens the other book, and remembers the choice on this device so the
+// Account's "Who's using this": opens the other book, and remembers the choice on this device so the
 // site's front page opens that book (the rb_book cookie, read by src/middleware.ts).
 export default function BookSwitch() {
   const current = useBook().id;
@@ -15,7 +15,7 @@ export default function BookSwitch() {
         return (
           <Link
             key={id}
-            href={bookPath(id, "/settings")}
+            href={bookPath(id, "/account")}
             role="radio"
             aria-checked={on}
             onClick={() => {

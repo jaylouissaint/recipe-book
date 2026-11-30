@@ -44,6 +44,7 @@ const PAGES = [
   "/book",
   "/groceries",
   "/settings",
+  "/account",
   "/help",
   "/recipe/sample-lemon-chicken",
   "/recipe/sample-cookies",
@@ -57,6 +58,7 @@ const PAGES = [
   "/jay/groceries",
   "/jay/library",
   "/jay/settings",
+  "/jay/account",
   "/jay/recipe/sample-tacos",
 ];
 

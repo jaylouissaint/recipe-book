@@ -245,7 +245,7 @@ export default function CategoriesEditor({ counts }: { counts: Record<string, nu
       {!ready && unlocked && (
         <p className="mt-3 text-body text-muted">Categories can be changed once the database update (migration 006) has been run.</p>
       )}
-      {ready && !unlocked && <p className="mt-3 text-body text-muted">Unlock editing below to change them.</p>}
+      {ready && !unlocked && <p className="mt-3 text-body text-muted">Unlock editing in Account to change them.</p>}
       {canEdit && list.length >= MAX_CATEGORIES && <p className="mt-3 text-sm text-muted">A book can have up to {MAX_CATEGORIES} categories.</p>}
 
       {editing && !editing.id && <div className="mt-4">{form("New Category", "Add Category")}</div>}

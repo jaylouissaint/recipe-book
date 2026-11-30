@@ -115,8 +115,8 @@ export default function GrocerySheet({ sections, heading = "Add to Groceries", c
       {!unlocked && (
         <p className="mx-6 mt-3 text-body">
           Editing is locked on this device.{" "}
-          <Link href={path("/settings")} className="font-semibold text-accent underline underline-offset-4">
-            Unlock in Settings
+          <Link href={path("/account")} className="font-semibold text-accent underline underline-offset-4">
+            Unlock in Account
           </Link>{" "}
           to add to the list.
         </p>
