@@ -39,7 +39,7 @@ export default function RecipeView({ recipe, book }: { recipe: Recipe; book: Boo
   return (
     <ScaleProvider base={recipe.servings}>
     <article className="mx-auto max-w-5xl px-4 pb-bar md:px-8">
-      <header className="no-print sticky top-0 z-10 md:top-16 navside:md:top-0 -mx-4 flex items-center justify-between bg-page px-2 py-2 md:-mx-8 md:px-6 md:py-4 navside:md:py-2">
+      <header className="no-print sticky top-0 z-10 md:top-16 md:before:absolute md:before:inset-x-0 md:before:bottom-full md:before:h-16 md:before:bg-page md:before:content-[''] navside:md:top-0 navside:md:before:hidden -mx-4 flex items-center justify-between bg-page px-2 py-2 md:-mx-8 md:px-6 md:py-4 navside:md:py-2">
         <Link href={path("/library")} aria-label="Back to library" className="rounded-full p-2 hover:bg-field">
           <BackIcon />
         </Link>

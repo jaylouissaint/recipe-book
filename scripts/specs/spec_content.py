@@ -64,9 +64,9 @@ FUNCTIONAL = [
     ("h1", "2. Users, access and navigation"),
     ("req", "FR-BOOKS-001", "Two books: Who's using this",
      "Ramiya's Recipes and Jay's Recipes are two books in one site, each with its own recipes, grocery list "
-     "and week. Ramiya's is at the site's own addresses, Jay's under /jay. Settings has “Who's using this: "
+     "and week. Ramiya's is at the site's own addresses, Jay's under /jay. Account (book menu) has “Who's using this: "
      "Ramiya | Jay”, which switches the device to that book and remembers it (the front page opens it). Each "
-     "book has its own write key, and a key only changes its own book; Settings has an Unlock line per book. "
+     "book has its own write key, and a key only changes its own book; Account has an Unlock line per book. "
      "Each book can have its own Home Screen shortcut, name and icon.",
      "With only Ramiya's key a device can't change anything in Jay's book (refused by the server); with both "
      "keys it can change either; a Jay shortcut opens Jay's book.",
@@ -74,13 +74,15 @@ FUNCTIONAL = [
     ("req", "FR-ACCESS-001", "Anyone can read; only unlocked devices can change anything",
      "There is no login (queued, FR-AUTH-001). Anyone with the link can read every recipe, the week's meals "
      "and the grocery list. Saving, deleting, uploading, favorites, meals and grocery changes need the write "
-     "key, entered once per browser in Settings (Unlock editing); it is kept in a secure cookie for a year, "
+     "key, entered once per browser in Account (Unlock editing); it is kept in a secure cookie for a year, "
      "and Lock editing removes it. Editing buttons only appear on unlocked devices.",
      "Without the write key every change is refused and nothing changes; with it, changes succeed; a locked "
      "browser shows no + button, Edit, stars to tap or + Add on days.",
      CHECKED + " for the save function; website unlock deployed 2026-10-28 and in use"),
     ("req", "FR-NAV-001", "Navigation",
-     "Home, Library, Groceries and Settings. On iPad and wider: a floating capsule at the top centre, like "
+     "Home, Library and Groceries. At the top right of every page: How to Use (?) and a round badge with the "
+     "book's initial that opens the book menu: Switch to the other book, Account, Settings and How to Use "
+     "(2026-11-30; in the sidebar they sit at the bottom). On iPad and wider: a floating capsule at the top centre, like "
      "iPadOS's tab bar, with the current tab as a white pill and a sidebar button that moves the menu to a left "
      "sidebar (and back); remembered per browser and applied before the page is drawn. On phones: a bottom tab "
      "bar. The tapped tab lights up at once and every tab opens instantly (cached pages, refreshed on every "
@@ -401,7 +403,7 @@ FUNCTIONAL = [
      "seconds (Mark as Cooked, the cover photo), never after a failure. Errors stay until the next action; "
      "success messages fade after about five seconds. Failed check-offs and favorites roll back. Pages that "
      "load show grey placeholder shapes of their layout, with “Loading…” for screen readers (2026-11-28).",
-     "A refused save shows “Editing is locked on this device. Unlock it in Settings.” and keeps the draft.",
+     "A refused save shows “Editing is locked on this device. Unlock it in Account (the round badge at the top right).” and keeps the draft.",
      LIVE),
     ("req", "FR-UX-005", "One consistent design",
      "Every color, corner, text size, shadow and spacing step comes from the named tokens in globals.css "
@@ -415,7 +417,7 @@ FUNCTIONAL = [
      "catches every planted problem.",
      UI_BUILT),
     ("req", "FR-UX-006", "How to Use",
-     "The longer explanations live on one How to Use page (/help in each book, linked from Settings) with a "
+     "The longer explanations live on one How to Use page (/help in each book, from the ? at the top right and the book menu) with a "
      "table of contents: adding recipes and pasting text, the Apple Pencil, cooking, the week and groceries, "
      "the two books and keys, the Home Screen and offline. Other pages keep one line each, with a “How it "
      "works” link where it helps.",
@@ -484,7 +486,8 @@ FUNCTIONAL = [
     ("p", "Change log, 2026-11-30 (v2.3): Library cards (one facts line, star on the picture, category-color "
           "placeholders), photo collections, recipe notes up front with + Add Note, pinned ingredients beside the "
           "directions from 1024px, whole stickers in the book; categories you can add, rename, recolor, reorder "
-          "and delete per book (FR-LIB-003, migration 006). Not deployed yet."),
+          "and delete per book (FR-LIB-003, migration 006); Settings leaves the tabs for a book menu at the top right "
+          "(Account, Settings, How to Use; FR-NAV-001). Not deployed yet."),
     ("p", "Queued (not scheduled): the write keys as passphrases; Next.js 16; optionally a custom book cover; "
           "after deploying the UI batches, the iPad checks in docs/HANDOFF.md."),
 
@@ -612,7 +615,7 @@ TECHNICAL = [
          "to service_role only."],
         ["Edge Function", "verify_jwt = false; x-write-key compared with the WRITE_KEY secret in constant time; "
          "anything else gets 401."],
-        ["Website unlock", "Settings posts the key; it is checked with save-recipe (a wrong key waits 1 second) "
+        ["Website unlock", "Account posts the key; it is checked with save-recipe (a wrong key waits 1 second) "
          "and stored in an httpOnly, SameSite=Strict cookie (Secure in production) for a year, with a readable "
          "rb_unlocked flag that only shows editing buttons. Lock editing deletes both."],
         ["Write key", "64 hex characters; Supabase secret, the owner's password manager and .env.local "
@@ -640,7 +643,9 @@ TECHNICAL = [
          "/new, /new/web, /new/photo, /recipe/[slug]/edit (?lines=1)."],
         ["Kitchen", "kitchen/GrocerySheet (shared by recipe and week), GroceryList (offline check-off queue), "
          "CookMode (/recipe/[slug]/cook?scale=&step=), Scale."],
-        ["Settings", "/settings: Who's using this, Categories (CategoriesEditor), Unlock / Lock editing, How to Use."],
+        ["Book menu", "AppNav: HelpButton and BookMenu (components/BookMenu.tsx) at the top right (capsule mode), "
+         "in a row on phones, at the bottom of the sidebar. /account: Who's using this, Unlock / Lock editing. "
+         "/settings: Categories (CategoriesEditor)."],
     ]),
 
     ("h1", "5. Core Data Model"),

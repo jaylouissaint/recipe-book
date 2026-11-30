@@ -239,6 +239,14 @@ Run each migration only once. A second run stops with an error like "column auth
     3. Commit and push the website.
   - **Checks:** lint, the 35 tests, the build and `check:ui --webkit` passed: 152 page views, 0 failures (Jay's Library and Settings were added to the check, with a made-up "Breakfast" category). A scratch test against a pretend save-recipe sent the right requests for add, rename, a mouse drag, the arrow keys and delete-with-move. Not tested: the migration itself against a real database, and dragging with a finger on a real iPad.
 
+- **2026-11-30: book menu at the top right (mockup Option B, `docs/mockups/b-*.png`)** (not deployed):
+  - **Tabs:** Settings leaves the tabs, which are now Home, Library and Groceries.
+  - **Top right:** **?** (How to Use) and a round badge with the book's initial (`BookMenu.tsx`). On iPad they sit in a pill beside the capsule; on phones in a row that scrolls with the page; in sidebar mode at the bottom of the sidebar.
+  - **The badge's menu:** Switch to the other book, Account, Settings and How to Use.
+  - **New `/account` page:** Who's using this and Editing (the write keys). `/settings` now holds Categories. "Unlock in Settings" links and messages now say Account.
+  - **Recipe page on iPad:** its sticky header stops under the pill, and the pinned ingredients moved down to match.
+  - **Checks:** lint, the 35 tests, the build and `check:ui --webkit` (168 page views with /account added, 0 failures) passed. A scratch test saw the menu open on iPad, phone and sidebar, Escape close it, Account open, and Switch to Jay's Recipes land on /jay with a "J" badge.
+
 ## Next
 1. **Deploy categories:** run migration 006, then `npm run deploy:functions`, then push. On the iPad, add a category, drag it with a finger, and delete it, moving its recipes.
 2. **After deploying the UI batches:** the iPad checks listed above.
