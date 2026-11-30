@@ -225,7 +225,7 @@ FUNCTIONAL = [
      "whose category isn't in its book.",
      "Adding “Breakfast” (mint) shows a Breakfast tab in the book and a Breakfast collection; deleting it with "
      "one recipe moved to Mains leaves that recipe under Mains.",
-     "Built 2026-11-30, not yet deployed; needs migration 006 and save-recipe redeployed. Checked with "
+     "Built 2026-11-30; migration 006 run 2026-11-30, save-recipe and the site not yet deployed. Checked with "
      "npm run check:ui and a scratch test against a pretend save-recipe (made-up data)."),
     ("req", "FR-VIEW-001", "Recipe view",
      "Back, share and menu at the top; the cover photo shown whole at its own shape (never cropped); the title "
@@ -487,8 +487,8 @@ FUNCTIONAL = [
           "placeholders), photo collections, recipe notes up front with + Add Note, pinned ingredients beside the "
           "directions from 1024px, whole stickers in the book; categories you can add, rename, recolor, reorder "
           "and delete per book (FR-LIB-003, migration 006); Settings leaves the tabs for a book menu at the top right "
-          "(Account, Settings, How to Use; FR-NAV-001). Not deployed yet."),
-    ("p", "Queued (not scheduled): the write keys as passphrases; Next.js 16; optionally a custom book cover; "
+          "(Account, Settings, How to Use; FR-NAV-001). Migration 006 run 2026-11-30; save-recipe and the site not yet deployed."),
+    ("p", "Queued (not scheduled): optionally a custom book cover; "
           "after deploying the UI batches, the iPad checks in docs/HANDOFF.md."),
 
     ("h1", "Appendix A. Worked examples"),
@@ -574,7 +574,7 @@ TECHNICAL = [
     ("h2", "1.2 Out of scope / not yet built"),
     ("p", "Out of scope by decision: native apps (an iPad app was prototyped and dropped 2026-10-29; its code is "
           "in git history at bff8a2e:ios/), AI transcription, dark mode. Queued: sign-in and family sharing, the "
-          "owner's handwriting font, Next.js 16."),
+          "owner's handwriting font. Not planned (decided 2026-11-30): Next.js 16."),
 
     ("h1", "2. System Architecture"),
     ("table", [1872, 7488], [
@@ -806,8 +806,7 @@ TECHNICAL = [
     ("bullets", [
         "Queued – Sign-in (Supabase Auth, owner-only RLS) replacing the write key; family sharing.",
         "Queued – The owner's handwriting font (iFontMaker or Calligraphr), with Patrick Hand as fallback.",
-        "Queued – Write key as a passphrase (no code change).",
-        "Queued – Next.js 16 upgrade.",
+        "Done – Write keys are the owner's own passphrases (2026-11-30).",
         "Recommended – Save every recipe for offline in one go (today only opened pages are kept).",
     ]),
 

@@ -40,8 +40,13 @@ export async function callSaveRecipe<T = Record<string, unknown>>(
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    // "unknown action": the deployed save-recipe is older than this website (npm run deploy:functions).
     const message =
-      res.status === 401 ? "The write key on this device isn't accepted. Unlock again in Account." : data.error;
+      res.status === 401
+        ? "The write key on this device isn't accepted. Unlock again in Account."
+        : data.error === "unknown action"
+          ? "The server needs an update before this can be saved (npm run deploy:functions). Nothing was changed."
+          : data.error;
     throw new WriteError(message ?? `Saving failed (${res.status})`, res.status);
   }
   return data as T;

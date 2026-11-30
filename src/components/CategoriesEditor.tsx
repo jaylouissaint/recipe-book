@@ -1,7 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { deleteCategory, reorderCategories, saveCategory } from "@/app/actions";
 import { CATEGORY_COLORS, type Category, MAX_CATEGORIES, tabClass } from "@/lib/book";
 import { useBook } from "./BookContext";
@@ -19,7 +18,6 @@ type Editing = { id?: string; name: string; color: string };
 export default function CategoriesEditor({ counts }: { counts: Record<string, number> }) {
   const { id: book, name: bookName, categories } = useBook();
   const unlocked = useUnlocked();
-  const router = useRouter();
   const [list, setList] = useState<Category[]>(categories);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [deleting, setDeleting] = useState<{ id: string; moveTo: string } | null>(null);
@@ -31,10 +29,13 @@ export default function CategoriesEditor({ counts }: { counts: Record<string, nu
   const rows = useRef(new Map<string, HTMLLIElement>());
   const before = useRef<Category[]>(categories);
 
-  // Follow the saved list (after a save, or a change on another device), except mid-drag.
-  useEffect(() => {
-    if (!drag) setList(categories);
-  }, [categories, drag]);
+  // Follow the saved list when it changes (after a save, or a change on another device), except
+  // mid-drag. Only a new list counts: ending a drag mustn't put back the old order while it saves.
+  const [shown, setShown] = useState(categories);
+  if (categories !== shown && !drag) {
+    setShown(categories);
+    setList(categories);
+  }
 
   // Before migration 006 runs, the book has the built-in four and nothing can be saved.
   const ready = !categories[0]?.id.startsWith("default-");
@@ -51,8 +52,8 @@ export default function CategoriesEditor({ counts }: { counts: Record<string, nu
         setError(result.error);
         return;
       }
+      // The action's revalidatePath already sends back the refreshed page; no second refresh.
       after?.();
-      router.refresh();
     });
   }
 

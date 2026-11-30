@@ -80,7 +80,7 @@ Run each migration only once. A second run stops with an error like "column auth
   - The website reads from Supabase (`src/lib/supabase.ts`, `src/lib/recipes.ts`); recipe pages live at `/recipe/[slug]`; pages refresh every 60 seconds.
   - `.github/workflows/keep-supabase-awake.yml` runs Mondays and Thursdays (first run green).
   - `scripts/setup-supabase.sh` (`npm run setup:supabase`) and `scripts/check-setup.sh` (`npm run check:setup <site url>`): all checks pass against the live site.
-- **Security (2026-10-27):** Next 15.5.4 → 15.5.28 and React → 19.1.10, because Vercel blocked the first deploy over React2Shell (CVE-2025-55182). Two `postcss` advisories bundled in Next remain; they're build-time only and need Next 16 to fix (docket).
+- **Security (2026-10-27):** Next 15.5.4 → 15.5.28 and React → 19.1.10, because Vercel blocked the first deploy over React2Shell (CVE-2025-55182). Two `postcss` advisories bundled in Next remain; they're build-time only and need Next 16 to fix; Louis decided 2026-11-30 not to upgrade, so they stay.
 
 - **Website R1 (2026-10-28, deployed):** light-only tokens, Instrument Serif / Figtree fonts, `AppNav` (sidebar at `lg`, bottom tab bar below; hidden on recipe pages on phones), Home shelf (`/`), Library (`/library`, client-side search + category/tag filters), recipe view (`/recipe/[slug]`), the book page moved to `/recipe/[slug]/book`, placeholder Groceries and Settings pages. `Cover`/`RecipeCard` removed. Recipes have no photos yet, so `Thumb` shows a ruled placeholder with the initial. Add to Groceries / Start Cooking are disabled until R4.
 
@@ -232,9 +232,10 @@ Run each migration only once. A second run stops with an error like "column auth
   - **Settings → Categories,** per book (unlocked): + Add Category (a name and one of 8 tested colors, up to 8), rename or recolor (pencil), drag a row's handle to reorder (the arrow keys work too), and delete after choosing where its recipes move.
   - **Data:** `supabase/migrations/006_categories.sql` (+ rollback) adds a `categories` table seeded with today's four for both books, drops the fixed-four rule on `recipes.category`, and adds `category_save` / `category_reorder` / `category_delete` (service role only) and Realtime.
   - **Save function:** save-recipe has `category-save`, `category-reorder` and `category-delete`, and refuses a recipe whose category isn't in its book.
+  - **Fix (2026-11-30):** a dropped row keeps its new place while the order saves (it used to jump back until the server answered), and each change reloads the page once, not twice. If the deployed save-recipe is older than the site, the error now says to run `npm run deploy:functions` instead of "unknown action".
   - **Where the list is read:** the layout loads it (`src/lib/categories.ts`) into `BookContext`. The book (order, side tabs, contents), the Library collections, the writing page's tabs, "in Mains" and the placeholders all read it. Before 006 runs, every book has the original four, and Settings says the database update is needed.
   - **Deploy in this order:**
-    1. Run `006_categories.sql` in the SQL Editor.
+    1. Run `006_categories.sql` in the SQL Editor. **Done 2026-11-30.**
     2. `npm run deploy:functions`.
     3. Commit and push the website.
   - **Checks:** lint, the 35 tests, the build and `check:ui --webkit` passed: 152 page views, 0 failures (Jay's Library and Settings were added to the check, with a made-up "Breakfast" category). A scratch test against a pretend save-recipe sent the right requests for add, rename, a mouse drag, the arrow keys and delete-with-move. Not tested: the migration itself against a real database, and dragging with a finger on a real iPad.
@@ -248,15 +249,14 @@ Run each migration only once. A second run stops with an error like "column auth
   - **Checks:** lint, the 35 tests, the build and `check:ui --webkit` (168 page views with /account added, 0 failures) passed. A scratch test saw the menu open on iPad, phone and sidebar, Escape close it, Account open, and Switch to Jay's Recipes land on /jay with a "J" badge.
 
 ## Next
-1. **Deploy categories:** run migration 006, then `npm run deploy:functions`, then push. On the iPad, add a category, drag it with a finger, and delete it, moving its recipes.
+1. **Deploy categories:** migration 006 ran 2026-11-30; now `npm run deploy:functions`, then push. On the iPad, add a category, drag it with a finger, and delete it, moving its recipes.
 2. **After deploying the UI batches:** the iPad checks listed above.
 3. **Try a real copy:** with both books unlocked on one device, a recipe's menu → "Copy to Jay's Recipes".
 
 ## Docket (queued, not scheduled)
 - **Custom book cover** (optional): the cover is now the Home Screen icon's wooden spoon and whisk on ruled paper (`SpoonAndWhisk` in `Stickers.tsx`, used by the `PageFace` cover in `src/components/book/BookView.tsx`). Swap it for an uploaded image or design if Louis wants one later.
 - **Decided 2026-10-30:** no login: the two write keys stay (one per book). No print check (Louis isn't interested in printing; the print rules from R1 stay as they are).
-- **Write keys → your own passphrases** (queued 2026-10-28): rerun `npm run setup:supabase` (Ramiya's key) or `npm run setup:jay-key` (Jay's) and paste a passphrase of 4–5 random words instead of pressing Enter; then unlock that book again on each device. No code change. Bigger alternatives if ever wanted: a separate simple website password with the long key kept on the server (new code plus a rate limit), or login (below), which replaces the key.
-- Next.js 16 upgrade.
+- **Decided 2026-11-30:** the write keys are already Louis's own passphrases (done). No Next.js 16 upgrade.
 
 ## Documentation: match the Financial Planner project
 Louis wants this project's documentation to match the financial planner at
