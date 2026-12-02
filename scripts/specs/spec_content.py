@@ -446,6 +446,20 @@ FUNCTIONAL = [
      "With save-recipe answering version 6, an unlocked page shows the notice and a locked one doesn't; a "
      "refused save appears under Recent Problems.",
      "Built 2026-12-01, not deployed. Checked in WebKit against a pretend save-recipe."),
+    ("req", "FR-UX-008", "Weekly backup",
+     "Every Sunday (09:23 UTC) the Weekly backup workflow on GitHub saves both books: every recipe (deleted "
+     "ones too), earlier versions, categories, groceries, the week plan, and every photo, original and "
+     "handwritten page. It is stored on GitHub, not in the repository and not on the owner's Mac: each run "
+     "keeps it as a download (an artifact) for 90 days, so about 13 backups exist at a time. To get one: the "
+     "repository → Actions → Weekly backup → a run → Artifacts (recipe-book-backup-<date>, a zip with "
+     "backup.json, a files/ folder and README.txt); Run workflow makes one now. The repository is public, so "
+     "anyone signed in to GitHub can download it; it holds only what the public read key can already read. "
+     "GitHub pauses scheduled workflows after 60 days with no repository activity (the keep-awake job doesn't "
+     "count), and an expired backup can't be recovered. To put one back: unzip it, then npm run restore -- "
+     "<folder> --book ramiya (or jay), with that book's write key.",
+     "After a run, the run page lists recipe-book-backup-<date> under Artifacts; restore --dry-run on it "
+     "names the recipes it would put back.",
+     "Built 2026-12-01; the workflow runs once it is pushed to main. Checked against a made-up server."),
 
     ("h1", "11. Functional acceptance test matrix"),
     ("table", [1080, 2880, 5256], [
@@ -806,6 +820,13 @@ TECHNICAL = [
         ["Offline", "Opened pages and pictures work without a connection; grocery check-offs queue."],
         ["Freshness", "Other open devices update within about a second of a change (with migration 003)."],
         ["Availability", "Keep-awake workflow prevents the free Supabase project pausing."],
+        ["Backups", "Weekly GitHub Actions workflow (.github/workflows/backup.yml, Sundays 09:23 UTC) runs "
+         "scripts/backup.mjs with the public read key (secrets SUPABASE_URL and SUPABASE_ANON_KEY) and uploads "
+         "the result as an artifact kept 90 days (about 13 at a time). Stored on GitHub only: not in the "
+         "repository, not on the owner's Mac. Downloadable by anyone signed in to GitHub (public repository); "
+         "contains only publicly readable data. GitHub pauses scheduled workflows after 60 days without "
+         "repository activity. Restore: scripts/restore.mjs through save-recipe with the book's write key "
+         "(backup-category, backup-recipe, upload-url)."],
         ["Responsiveness", "No horizontal scroll from 390px up, in iPad portrait and landscape."],
         ["Theming", "Light only. Design tokens in globals.css; text contrast 4.5:1 (3:1 large), checked by "
          "npm run check:ui."],
@@ -877,7 +898,8 @@ TECHNICAL = [
         "made-up data; never next build in the project while the dev server runs; --webkit for Safari's engine).",
         f"After database or function changes: run the migration in the SQL Editor, then npm run deploy (checks "
         f"the database version, deploys save-recipe, checks its version, offers to push), and npm run check:setup {SITE}.",
-        "Backups: .github/workflows/backup.yml weekly (artifact kept 90 days); npm run restore -- <folder> --book <book>.",
+        "Backups: .github/workflows/backup.yml weekly; each run's artifact (Actions → Weekly backup → a run → "
+        "Artifacts) is kept 90 days on GitHub. npm run restore -- <unzipped folder> --book <book>.",
         "Deploy: the owner commits and pushes to main; Vercel deploys. AI agents change local files only.",
         "Environment: Vercel and .env.local hold the public Supabase URL and key; Supabase secrets hold WRITE_KEY.",
         "Specifications: edit scripts/specs/spec_content.py, then python3 scripts/specs/build_specs.py.",

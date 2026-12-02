@@ -51,6 +51,10 @@ export function startMock(port) {
 
     const rest = url.pathname.match(/^\/rest\/v1\/(\w+)$/);
     if (rest && req.method === "GET") {
+      // Like PostgREST: spaces in select are a parse error (supabase-js strips them; plain fetch must too).
+      if (/\s/.test(url.searchParams.get("select") ?? "")) {
+        return res.writeHead(400, { "content-type": "application/json", ...cors }).end(JSON.stringify({ code: "PGRST100", message: "failed to parse select parameter" }));
+      }
       const rows = tables[rest[1]];
       if (!rows) return res.writeHead(404, { "content-type": "application/json", ...cors }).end(JSON.stringify({ message: `relation "${rest[1]}" does not exist` }));
       return res.writeHead(200, { "content-type": "application/json", ...cors }).end(JSON.stringify(query(rows, url.searchParams)));

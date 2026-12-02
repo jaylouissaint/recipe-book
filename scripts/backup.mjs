@@ -23,8 +23,10 @@ const headers = { apikey: KEY, Authorization: `Bearer ${KEY}` };
 // A whole table, 1000 rows at a time. `optional`: a table a migration adds (missing -> []).
 async function table(name, select = "*", { optional = false, order = "id" } = {}) {
   const rows = [];
+  // PostgREST refuses spaces in select (supabase-js strips them for the website).
+  const columns = encodeURIComponent(select.replace(/\s+/g, ""));
   for (let from = 0; ; from += 1000) {
-    const res = await fetch(`${URL}/rest/v1/${name}?select=${encodeURIComponent(select)}&order=${order}`, {
+    const res = await fetch(`${URL}/rest/v1/${name}?select=${columns}&order=${order}`, {
       headers: { ...headers, Range: `${from}-${from + 999}`, "Range-Unit": "items" },
     });
     if (optional && res.status === 404) return null;
