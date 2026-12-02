@@ -4,6 +4,10 @@ import AppNav from "@/components/AppNav";
 import { BookProvider } from "@/components/BookContext";
 import { BOOKS, BOOK_IDS, isBook } from "@/lib/books";
 import { listCategories } from "@/lib/categories";
+import ServerNotice from "@/components/ServerNotice";
+import UndoBanner from "@/components/UndoBanner";
+import { Suspense } from "react";
+import { behind, serverStatus } from "@/lib/serverStatus";
 
 // Every page, once per book (docs/HANDOFF.md "Who's using this"). src/middleware.ts maps Ramiya's
 // addresses (/library) and Jay's (/jay/library) onto these pages.
@@ -38,14 +42,21 @@ export default async function BookLayout({ children, params }: Props & { childre
   const { book } = await params;
   if (!isBook(book)) notFound();
   // The book's categories (Settings), shared with every page below through BookContext.
-  const categories = await listCategories(book);
+  const [categories, status] = await Promise.all([listCategories(book), serverStatus()]);
   return (
     <BookProvider book={book} categories={categories}>
       {/* Each book's handwriting: Ramiya's own in her book (globals.css), Patrick Hand in Jay's */}
       <div className={`navside:md:flex ${book === "ramiya" ? "hand-ramiya" : ""}`}>
         <AppNav />
         {/* Room for the bottom tab bar on phones, and for the top capsule from iPad up */}
-        <div className="min-w-0 flex-1 pb-bar md:pt-capsule md:pb-0 navside:md:pt-0">{children}</div>
+        <div className="min-w-0 flex-1 pb-bar md:pt-capsule md:pb-0 navside:md:pt-0">
+          <ServerNotice behind={behind(status)} />
+          {/* Undo after saving or deleting a recipe; reads the address, so it waits for the browser */}
+          <Suspense fallback={null}>
+            <UndoBanner />
+          </Suspense>
+          {children}
+        </div>
       </div>
     </BookProvider>
   );

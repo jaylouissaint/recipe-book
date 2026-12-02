@@ -9,7 +9,9 @@
     "lint": "eslint",
     "setup:supabase": "bash scripts/setup-supabase.sh",
     "setup:jay-key": "bash scripts/setup-jay-key.sh",
+    "deploy": "node scripts/deploy.mjs",
     "deploy:functions": "supabase functions deploy save-recipe --no-verify-jwt",
+    "restore": "node scripts/restore.mjs",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/*.test.mts",
     "check:setup": "bash scripts/check-setup.sh",
     "check:ui": "node scripts/check-ui/run.mjs"

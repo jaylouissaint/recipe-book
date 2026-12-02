@@ -395,7 +395,8 @@ export default function RecipeEditor({
           localStorage.removeItem(draftKey);
           localStorage.removeItem(inkKey);
         } catch {}
-        router.push(path(`/recipe/${result.slug}`));
+        // An existing recipe offers Undo (the version before this save); a new one has nothing to undo.
+        router.push(path(`/recipe/${result.slug}${recipe ? `?saved=${id}` : ""}`));
         router.refresh();
       } catch (e) {
         setError(e instanceof Error ? e.message : "Saving failed");
@@ -404,14 +405,14 @@ export default function RecipeEditor({
   }
 
   function remove() {
-    if (!recipe || !confirm(`Delete “${recipe.title}”? It disappears everywhere.`)) return;
+    if (!recipe || !confirm(`Delete “${recipe.title}”? It disappears everywhere, and you can undo it right after.`)) return;
     startSaving(async () => {
       const result = await deleteRecipe(book, recipe.id);
       if (!result.ok) return setError(result.error);
       try {
         localStorage.removeItem(draftKey);
       } catch {}
-      router.push(path("/library"));
+      router.push(path(`/library?deleted=${recipe.id}&title=${encodeURIComponent(recipe.title)}`));
       router.refresh();
     });
   }

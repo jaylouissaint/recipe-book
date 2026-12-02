@@ -176,4 +176,29 @@ export const categories = [
   ...[["breakfast", "Breakfast", "mint"], ...defaults].map(([slug, name, color], position) => ({ id: id(), book: "jay", slug, name, color, position })),
 ];
 
-export const tables = { recipes, grocery_items: groceries, meal_plan: meals, categories };
+// Earlier versions of the lemon chicken (migration 007), in the shape save-recipe keeps them.
+function asData(r, changes) {
+  return {
+    id: r.id, book: r.book, slug: r.slug, title: r.title, servings: r.servings, prepMin: r.prep_min, cookMin: r.cook_min,
+    category: r.category, tags: r.tags, notes: r.notes ?? "", source: r.source, originalFilePath: r.original_file_path,
+    handwritingPath: r.handwriting_path, author: r.author ?? "", sourceName: r.source_name ?? "", sourceUrl: r.source_url ?? "",
+    photoPath: r.photo_path, description: r.description ?? "", imported: r.imported,
+    ingredientGroups: r.ingredient_groups.map((g) => ({ name: g.name, items: g.ingredients.map(({ quantity, unit, item }) => ({ quantity, unit, item })) })),
+    stepGroups: r.step_groups.map((g) => ({ title: g.title, steps: g.steps.map((s) => s.text) })),
+    ...changes,
+  };
+}
+const chicken = recipes.find((r) => r.slug === "sample-lemon-chicken");
+export const recipeVersions = [
+  { id: "00000000-0000-4000-8000-00000000a001", seq: 2, recipe_id: chicken.id, book: "ramiya", saved_at: ago(2), data: asData(chicken, { tags: ["quick-easy"] }) },
+  {
+    id: "00000000-0000-4000-8000-00000000a002",
+    seq: 1,
+    recipe_id: chicken.id,
+    book: "ramiya",
+    saved_at: ago(9),
+    data: asData(chicken, { tags: ["quick-easy"], notes: "", cookMin: 40, ingredientGroups: [{ name: "", items: [{ quantity: "2", unit: "lbs", item: "chicken thighs" }, { quantity: "1", unit: "", item: "lemon" }] }] }),
+  },
+];
+
+export const tables = { recipes, grocery_items: groceries, meal_plan: meals, categories, recipe_versions: recipeVersions };

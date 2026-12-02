@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import BookSwitch from "@/components/BookSwitch";
+import RecentProblems from "@/components/RecentProblems";
 import UnlockForm from "@/components/UnlockForm";
 import { BOOK_IDS } from "@/lib/books";
 
 export const metadata: Metadata = { title: "Account" };
 
 // Account (from the book menu at the top right, 2026-11-30): which book this device opens, and the
-// write keys. There are no logins: a book's write key is what lets a device change it.
+// write keys, and (unlocked) recent failed saves. There are no logins: a book's write key is what
+// lets a device change it.
 export default function Account() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 md:px-8 md:py-12">
@@ -33,6 +35,7 @@ export default function Account() {
           ))}
         </div>
       </section>
+      <RecentProblems />
     </main>
   );
 }

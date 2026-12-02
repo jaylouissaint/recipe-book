@@ -22,6 +22,19 @@ A personal recipe book styled after Louis's handwritten spiral recipe book (refe
 - Paste your write key once per browser. It's kept in a secure cookie that page scripts can't read, and only the website's server sends it on.
 - Locked browsers see no + button and no Edit.
 
+## Deploying
+**`npm run deploy`** (2026-12-01, `scripts/deploy.mjs`) puts a change live in the right order, so the website never runs ahead of Supabase:
+1. **Database:** asks `schema_version()`. If it's older than the website needs (`NEEDED_DATABASE` in `src/lib/serverStatus.ts`), it lists the migration files to run in the SQL Editor and stops. It can't run them itself; that would need the database password in the project.
+2. **save-recipe:** deploys it, then checks that it answers with `FUNCTION_VERSION` (a GET with no key returns `{ version }`).
+3. **Website:** if everything is committed, it asks before `git push` (Vercel deploys from GitHub).
+
+When a migration or a function change adds something the website relies on, raise `FUNCTION_VERSION` in save-recipe, `schema_version()` in the migration, and `NEEDED_*` in `serverStatus.ts` together. Unlocked devices show "The server needs an update" when either is behind (checked at most every 5 minutes). `npm run deploy:functions` still deploys only the function.
+
+## Backups
+- **Weekly:** `.github/workflows/backup.yml` runs `scripts/backup.mjs` on Sundays (09:23 UTC) with the public read key (secrets SUPABASE_URL and SUPABASE_ANON_KEY, already set for keep-awake). It saves every recipe (deleted ones too), earlier versions, categories, groceries, the week plan and every photo, original and handwritten page. Each run keeps it as a download for 90 days: GitHub → **Actions → Weekly backup →** a run → **Artifacts**. **Run workflow** makes one now. The repository is public, so anyone signed in to GitHub could download it; it holds only what the public key can already read.
+- **Putting one back:** unzip the download, then `npm run restore -- <folder> --book ramiya` (or `jay`). It asks for that book's write key. It adds back the categories and recipes the book doesn't have, with the same address, times cooked and dates, and uploads a photo again if its file is gone. `--overwrite` also replaces recipes the book already has (today's copy goes under Earlier Versions); `--dry-run` only says what it would do. Groceries and the week plan aren't put back. Needs migration 007 and save-recipe version 7.
+- **Recent problems:** save-recipe records failed saves (never the key), the last 50 per book, shown in Account → Recent Problems on an unlocked device. Failures that never reached it (no connection, the function down) are in Vercel → the project → Logs.
+
 ## Running a database migration
 Migrations live in `supabase/migrations/` and are run by hand, once each, in order (000, 001, …).
 
@@ -51,6 +64,8 @@ Run each migration only once. A second run stops with an error like "column auth
 - 004_books: run 2026-10-30, with `WRITE_KEY_JAY` set and save-recipe redeployed; both books in use.
 - 005_last_cooked: run 2026-10-30 (when each recipe was last cooked).
 - 002_meal_plan: run 2026-10-29, with save-recipe redeployed (gains `plan-add` and `plan-remove`). Checked: the table reads with the public key, and Home's week is in use.
+- 006_categories: run 2026-11-30.
+- 007_undo_and_versions: written 2026-12-01, not run yet.
 
 ## Decisions (don't reopen these)
 - **Website only** (2026-10-29; a native iPad app was planned on 2026-10-24). The app was prototyped in the iPad Simulator (reading, writing with Scribble and PencilKit, the flip-through book) and dropped: the website on the iPad Home Screen, with Scribble and Pencil page mode, does what's needed. Its code is in git history: `git show bff8a2e:ios/` (the last commit with `ios/`).
@@ -248,8 +263,18 @@ Run each migration only once. A second run stops with an error like "column auth
   - **Recipe page on iPad:** its sticky header stops under the pill, and the pinned ingredients moved down to match.
   - **Checks:** lint, the 35 tests, the build and `check:ui --webkit` (168 page views with /account added, 0 failures) passed. A scratch test saw the menu open on iPad, phone and sidebar, Escape close it, Account open, and Switch to Jay's Recipes land on /jay with a "J" badge.
 
+- **2026-12-01: backups, deploy order, undo and earlier versions** (not deployed; migration 007):
+  - **Backups:** weekly GitHub Action and `npm run restore` (see "Backups").
+  - **Deploy order:** `npm run deploy`, version numbers, and the notice on unlocked devices (see "Deploying").
+  - **Earlier versions:** every save through save-recipe first keeps the recipe as it was (`recipe_versions`, the last 5, skipped when nothing changed). A recipe's menu → **Earlier Versions** (unlocked) lists them, newest first, with what changed after each ("Ingredients, Notes", "Starred") and **Show this version**. **Restore** puts one back, keeps today's address, and keeps the replaced copy, so it can be undone.
+  - **Undo:** after saving an existing recipe ("Changes saved. Undo" goes back to the previous version), after deleting a recipe ("Deleted “…”. Undo" on the Library), after restoring a version, and after deleting a category (Settings: "Deleted Breakfast. Its 2 recipes are in Mains now. Undo" brings it back in its place and moves back the recipes still there).
+  - **Settings:** "Saving order…" with a spinner while a new order saves.
+  - **Account:** Recent Problems (unlocked).
+  - **Data:** `007_undo_and_versions.sql` (+ rollback): `schema_version()`, `recipe_payload`, `recipe_versions`, `save_recipe_versioned`, `recipe_version_restore`, `restore_recipe`, `deleted_categories` + `category_undelete` (category_delete now remembers), `save_errors` + `log_save_error`, `backup_restore_recipe` / `backup_restore_category`. save-recipe falls back to plain `save_recipe` before 007 runs, so saving keeps working in between.
+  - **Checks:** lint, the 39 tests (4 new for the change descriptions), the build and `check:ui --webkit` (200 page views, 0 failures; the versions pages and both Undo banners added, with made-up versions) passed. 007 and its rollback were run in a stand-in Postgres (PGlite) with made-up data: last 5 kept, identical saves skipped, restore keeps the address and can be undone, the other book is refused, category undo puts back the order and only the recipes still moved, the public key can't call any write function or read the error log. WebKit scratch tests with a pretend save-recipe: Saving order…, category Undo, recipe delete Undo, save Undo, Restore, Recent Problems, and the notice (shown when unlocked, not when read-only). The backup and restore scripts ran against the made-up server (a missing photo uploaded again, wrong key and wrong book refused), and `npm run deploy` with a pretend `supabase` command (stops at an old database, doesn't push with uncommitted changes). Not tested: the real database, the deployed function, and the GitHub Action itself.
+
 ## Next
-1. **Deploy categories:** migration 006 ran 2026-11-30; now `npm run deploy:functions`, then push. On the iPad, add a category, drag it with a finger, and delete it, moving its recipes.
+1. **Deploy categories and undo:** run `007_undo_and_versions.sql` in the SQL Editor, commit, then `npm run deploy` (it deploys save-recipe and offers to push). Then GitHub → Actions → **Weekly backup → Run workflow** once, and check the run has an artifact. On the iPad: add a category, drag it with a finger, delete it and Undo; edit a recipe and Undo; open Earlier Versions.
 2. **After deploying the UI batches:** the iPad checks listed above.
 3. **Try a real copy:** with both books unlocked on one device, a recipe's menu → "Copy to Jay's Recipes".
 

@@ -21,6 +21,15 @@
 //     -> adds a category at the end (no id), or renames / recolors one (migration 006)
 //   { "action": "category-reorder", "ids": ["<uuid>", ...] }  -> every category of the book, in order
 //   { "action": "category-delete", "id": "<uuid>", "moveTo": "<uuid>" } -> moves its recipes, then deletes
+//   Migration 007 (undo and earlier versions):
+//   { "action": "undelete", "id": "<recipe uuid>" }           -> brings back a deleted recipe
+//   { "action": "version-restore", "versionId": "<uuid>" }    -> puts an earlier version back
+//   { "action": "category-undelete", "id": "<uuid>" }         -> brings back a deleted category and its recipes
+//   { "action": "errors" }                                    -> this book's 20 most recent failed saves
+//   { "action": "backup-recipe", "recipe": {...} } / { "action": "backup-category", "category": {...} }
+//     -> scripts/restore.mjs putting a backup back
+//   A GET (no key) answers { version }, so the website and `npm run deploy` can tell this function is
+//   current (FUNCTION_VERSION, matching the database's schema_version()).
 //
 // WRITE_KEY and WRITE_KEY_JAY are set with `supabase secrets set` (npm run setup:supabase and
 // npm run setup:jay-key). SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are
@@ -28,6 +37,9 @@
 // the write key is the check).
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+
+// Raise with each change the website relies on (src/lib/serverStatus.ts NEEDED_FUNCTION).
+const FUNCTION_VERSION = 7;
 
 const KEYS: [book: string, key: string][] = [
   ["ramiya", Deno.env.get("WRITE_KEY") ?? ""],
@@ -75,6 +87,7 @@ function sameKey(given: string, expected: string) {
 }
 
 Deno.serve(async (req) => {
+  if (req.method === "GET") return json({ version: FUNCTION_VERSION });
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
   if (!KEYS[0][1]) return json({ error: "WRITE_KEY is not set on the server" }, 500);
   // Every key is compared, so the time taken doesn't reveal which one nearly matched.
@@ -90,6 +103,27 @@ Deno.serve(async (req) => {
     return json({ error: "Body must be JSON" }, 400);
   }
 
+  // Every failed request is recorded for Account's "Recent problems" (never the key or the body).
+  let res: Response;
+  try {
+    res = await handle(body, book);
+  } catch (e) {
+    res = json({ error: e instanceof Error ? e.message : "Something went wrong on the server." }, 500);
+  }
+  if (res.status >= 400) {
+    const message = (await res.clone().json().catch(() => ({}))).error ?? `status ${res.status}`;
+    await supabase.rpc("log_save_error", { b: book, act: String(body.action ?? ""), code: res.status, msg: String(message) }).then(
+      () => {},
+      () => {},
+    );
+  }
+  return res;
+});
+
+// A function the database doesn't have yet (a migration not run): PostgREST's "not found".
+const missing = (error: { code?: string } | null) => error?.code === "PGRST202";
+
+async function handle(body: Record<string, unknown>, book: string): Promise<Response> {
   const isUuid = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 
   // Whether a row is in this key's book: "yes", "other" (the other book's) or "missing".
@@ -115,7 +149,10 @@ Deno.serve(async (req) => {
       if (!catError && cats.length && !cats.some((c) => c.slug === category)) {
         return json({ error: "That category isn't in this book. Pick another one." }, 400);
       }
-      const { data, error } = await supabase.rpc("save_recipe", { payload: { ...(body.recipe as object), book } });
+      // Keeps the recipe as it was first (migration 007); plain save_recipe before 007 runs.
+      const payload = { ...(body.recipe as object), book };
+      let { data, error } = await supabase.rpc("save_recipe_versioned", { payload });
+      if (missing(error)) ({ data, error } = await supabase.rpc("save_recipe", { payload }));
       if (error) return json({ error: error.message }, 400);
       const { search: _search, ...recipe } = data;
       return json({ recipe });
@@ -229,7 +266,58 @@ Deno.serve(async (req) => {
       return json({ moved: data });
     }
 
+    case "undelete": {
+      if (!isUuid(body.id)) return json({ error: "id must be a recipe uuid" }, 400);
+      const { data, error } = await supabase.rpc("restore_recipe", { b: book, rid: body.id });
+      if (error) return json({ error: needs007(error) ?? error.message }, 400);
+      return json({ recipe: { id: data.id, slug: data.slug } });
+    }
+
+    case "version-restore": {
+      if (!isUuid(body.versionId)) return json({ error: "versionId must be a version uuid" }, 400);
+      const { data, error } = await supabase.rpc("recipe_version_restore", { b: book, vid: body.versionId });
+      if (error) return json({ error: needs007(error) ?? error.message }, 400);
+      return json({ recipe: { id: data.id, slug: data.slug } });
+    }
+
+    case "category-undelete": {
+      if (!isUuid(body.id)) return json({ error: "id must be a category uuid" }, 400);
+      const { data, error } = await supabase.rpc("category_undelete", { b: book, cid: body.id });
+      if (error) return json({ error: needs007(error) ?? friendly(error.message) }, 400);
+      return json({ movedBack: data });
+    }
+
+    case "errors": {
+      const { data, error } = await supabase
+        .from("save_errors")
+        .select("at, action, status, message")
+        .eq("book", book)
+        .order("id", { ascending: false })
+        .limit(20);
+      if (error) return json({ errors: [] }); // before 007: nothing recorded yet
+      return json({ errors: data });
+    }
+
+    case "backup-recipe": {
+      const r = body.recipe as { id?: unknown } | null;
+      if (typeof r !== "object" || r === null || !isUuid(r.id)) return json({ error: "recipe with an id is required" }, 400);
+      const { data, error } = await supabase.rpc("backup_restore_recipe", { b: book, payload: r });
+      if (error) return json({ error: needs007(error) ?? error.message }, 400);
+      return json({ recipe: { id: data.id, slug: data.slug } });
+    }
+
+    case "backup-category": {
+      if (typeof body.category !== "object" || body.category === null) return json({ error: "category is required" }, 400);
+      const { data, error } = await supabase.rpc("backup_restore_category", { b: book, c: body.category });
+      if (error) return json({ error: needs007(error) ?? friendly(error.message) }, 400);
+      return json({ added: data });
+    }
+
     default:
       return json({ error: "unknown action" }, 400);
   }
-});
+}
+
+function needs007(error: { code?: string }) {
+  return missing(error) ? "The database needs an update first (migration 007)." : null;
+}

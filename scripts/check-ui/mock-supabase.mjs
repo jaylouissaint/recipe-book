@@ -55,6 +55,9 @@ export function startMock(port) {
       if (!rows) return res.writeHead(404, { "content-type": "application/json", ...cors }).end(JSON.stringify({ message: `relation "${rest[1]}" does not exist` }));
       return res.writeHead(200, { "content-type": "application/json", ...cors }).end(JSON.stringify(query(rows, url.searchParams)));
     }
+    // Version checks (src/lib/serverStatus.ts): the database and save-recipe are up to date.
+    if (url.pathname === "/rest/v1/rpc/schema_version") return res.writeHead(200, { "content-type": "application/json", ...cors }).end("7");
+    if (url.pathname === "/functions/v1/save-recipe" && req.method === "GET") return res.writeHead(200, { "content-type": "application/json", ...cors }).end('{"version":7}');
     const file = url.pathname.match(/^\/storage\/v1\/object\/public\/\w+\/(.+)$/);
     if (file) return res.writeHead(200, { "content-type": "image/svg+xml", "cache-control": "no-store", ...cors }).end(picture(file[1]));
 

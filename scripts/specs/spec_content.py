@@ -6,8 +6,8 @@ Block types: ("h1", text) ("h2", text) ("p", text) ("bullets", [text, ...])
 """
 from xml.sax.saxutils import escape
 
-VERSION = "2.3"
-DATE = "November 30, 2026"
+VERSION = "2.4"
+DATE = "December 1, 2026"
 DOC_TIMESTAMP = "2026-11-30T12:00:00Z"
 SITE = "https://ramiyas-recipes.vercel.app"
 
@@ -227,6 +227,19 @@ FUNCTIONAL = [
      "one recipe moved to Mains leaves that recipe under Mains.",
      "Built 2026-11-30; migration 006 run 2026-11-30, save-recipe and the site not yet deployed. Checked with "
      "npm run check:ui and a scratch test against a pretend save-recipe (made-up data)."),
+    ("req", "FR-LIB-004", "Undo and earlier versions",
+     "Every save through save-recipe first keeps the recipe as it was (migration 007): the last 5 per recipe, "
+     "skipping a copy identical to the newest. On an unlocked device: after saving an existing recipe, "
+     "“Changes saved.” with Undo (back to the previous version); after deleting a recipe, “Deleted “…”.” with "
+     "Undo on the Library (brings it back); after deleting a category, Undo in Settings (back in its place, "
+     "with the recipes it moved that are still where it sent them). The recipe menu's Earlier Versions lists "
+     "the kept copies newest first, with when, what changed after each (Title, Ingredients, Directions, Notes, "
+     "Starred…), Show this version, and Restore. Restoring keeps today's address and keeps the replaced copy, "
+     "so it can be undone. Before 007 runs, saving still works and Undo says the database needs the update.",
+     "Edit a recipe's notes and save, then Undo: the old notes are back. Delete a recipe, then Undo: it opens "
+     "again. Delete a category with two recipes, then Undo: it is back in its place with both recipes.",
+     "Built 2026-12-01, not deployed (needs migration 007 and save-recipe version 7). Checked in PGlite, "
+     "npm run check:ui and WebKit scratch tests against a pretend save-recipe (made-up data)."),
     ("req", "FR-VIEW-001", "Recipe view",
      "Back, share and menu at the top; the cover photo shown whole at its own shape (never cropped); the title "
      "in large handwriting; “by” and “from” links; “in Mains” (opens the Library filtered); servings (the "
@@ -234,7 +247,7 @@ FUNCTIONAL = [
      "unlocked, saves a line dated today); ingredients by group; numbered directions with “–” sub-steps. "
      "From 1024px wide the ingredients stay pinned beside the directions while they scroll. "
      "Add to Groceries and Start Cooking stay at the bottom. The menu: Open in the book, View handwritten "
-     "page, View the original, and (unlocked) Edit recipe and Mark as cooked. A handwritten-only recipe shows "
+     "page, View the original, and (unlocked) Edit recipe, Mark as cooked and Earlier Versions. A handwritten-only recipe shows "
      "its handwritten page in place of the ingredients and directions, and Type the lines in place of the "
      "bottom buttons.",
      "The sweet chili chicken shows 14 ingredients in 3 groups and 4 steps; a tall photo is not cut off.",
@@ -423,6 +436,16 @@ FUNCTIONAL = [
      "works” link where it helps.",
      "Save from the web shows one line and How it works opens /help#adding.",
      UI_BUILT),
+    ("req", "FR-UX-007", "Server out of step, and recent problems",
+     "The website knows the database and save-recipe versions it needs (schema_version() and save-recipe's "
+     "GET { version }, checked at most every 5 minutes). When either is behind, unlocked devices see “The "
+     "server needs an update.” at the top of each page; read-only visitors don't. save-recipe records failed "
+     "saves (time, action, status, message; never the key), the last 50 per book, and Account shows the last "
+     "20 on an unlocked device as Recent Problems. An older save-recipe's “unknown action” is shown as “The "
+     "server needs an update before this can be saved (npm run deploy:functions). Nothing was changed.”",
+     "With save-recipe answering version 6, an unlocked page shows the notice and a locked one doesn't; a "
+     "refused save appears under Recent Problems.",
+     "Built 2026-12-01, not deployed. Checked in WebKit against a pretend save-recipe."),
 
     ("h1", "11. Functional acceptance test matrix"),
     ("table", [1080, 2880, 5256], [
@@ -446,6 +469,10 @@ FUNCTIONAL = [
         ["AT-17", "Locked browser", "No +, Edit, star buttons or + Add; unlocking shows them"],
         ["AT-18", "Device in dark mode", "Still white and cream (light only)"],
         ["AT-19", "New Home Screen shortcut", "Whisk-and-spoon icon; name “Ramiya’s Recipes”; opens full screen"],
+        ["AT-20", "Edit a recipe, save, Undo", "The recipe is back as before; Earlier Versions lists the edit"],
+        ["AT-21", "Delete a category, Undo", "Back in its place, with the recipes it moved"],
+        ["AT-22", "Restore from a backup (--dry-run, then for real)", "Missing recipes back with their address, "
+         "times cooked and photo"],
     ]),
 
     ("h1", "12. Requirements status and change control"),
@@ -488,6 +515,10 @@ FUNCTIONAL = [
           "directions from 1024px, whole stickers in the book; categories you can add, rename, recolor, reorder "
           "and delete per book (FR-LIB-003, migration 006); Settings leaves the tabs for a book menu at the top right "
           "(Account, Settings, How to Use; FR-NAV-001). Migration 006 run 2026-11-30; save-recipe and the site not yet deployed."),
+    ("p", "Change log, 2026-12-01 (v2.4): undo and earlier versions (FR-LIB-004, migration 007); “Saving order…” "
+          "while categories save, and a dropped row keeps its place; server version checks, npm run deploy and "
+          "Recent Problems (FR-UX-007); a weekly backup (GitHub Action, kept 90 days) and npm run restore. "
+          "Not deployed yet."),
     ("p", "Queued (not scheduled): optionally a custom book cover; "
           "after deploying the UI batches, the iPad checks in docs/HANDOFF.md."),
 
@@ -662,13 +693,22 @@ TECHNICAL = [
          "color (one of the eight tab colors), position, created_at. Public read; written only by category_save, "
          "category_reorder and category_delete (service role, through save-recipe). recipes.category holds a slug "
          "from its book's list (migration 006 dropped the fixed four)."],
+        ["recipe_versions", "id, recipe_id → recipes (on delete cascade), book, saved_at (when this copy was "
+         "replaced), data jsonb (recipe_payload(): the recipe as a save payload). The last 5 per recipe. Public "
+         "read; written by save_recipe_versioned (migration 007)."],
+        ["deleted_categories", "A deleted category (same id, slug, name, color, position), the slug its recipes "
+         "moved to and their ids, for category_undelete. The last 10 per book. No public access."],
+        ["save_errors", "at, book, action, status, message (never the key). The last 50 per book, written by "
+         "log_save_error from save-recipe. No public access; read through save-recipe's errors action."],
         ["meal_plan", "id, day date, recipe_id → recipes (on delete cascade), note, servings (1–100 or null for "
          "the recipe's own), position, created_at; a row needs a recipe or a note. plan_add also clears days "
          "more than 31 days old."],
     ]),
     ("p", "Migrations: 000_initial_schema (run 2026-10-24), 001_redesign_fields_and_groceries (run 2026-10-28), "
           "002_meal_plan (run 2026-10-29), 003_live_updates (adds recipes, grocery_items and meal_plan to the "
-          "supabase_realtime publication; to run). Each has a rollback and was tested in PGlite first."),
+          "supabase_realtime publication; to run), 004_books, 005_last_cooked, 006_categories (run 2026-11-30), "
+          "007_undo_and_versions (schema_version() = 7, versions, undo, save errors, backup restore; to run). "
+          "Each has a rollback and was tested in PGlite first."),
     ("h2", "5.1 save_recipe(payload)"),
     ("p", "Takes the whole recipe as camelCase JSON, upserts it and replaces its groups and steps in one "
           "transaction (a failed save changes nothing), rebuilds search, clears deleted_at. Slugs are kept on "
@@ -775,7 +815,13 @@ TECHNICAL = [
     ("h1", "11. Acceptance Test Matrix"),
     ("table", [3168, 6192], [
         ["Scenario", "Expected result"],
-        ["npm run lint, npm test, production build", "No errors; 35 tests pass. Passed 2026-11-24."],
+        ["npm run lint, npm test, production build", "No errors; 39 tests pass. Passed 2026-12-01."],
+        ["Migration 007 in PGlite", "Last 5 versions, identical saves skipped, restore keeps the address and can be "
+         "undone, other book refused, category undo, error log trimmed, backup restore, public key can't write; "
+         "rollback and re-run. Passed 2026-12-01."],
+        ["Backup, restore and deploy scripts (made-up server)", "Backup saves data and files; restore adds what's "
+         "missing, re-uploads a missing photo, refuses a wrong key or book; deploy stops at an old database and "
+         "doesn't push uncommitted work. Passed 2026-12-01."],
         ["npm run check:ui (--webkit)", "16 pages × 390/768/1024/1440px in Chrome and WebKit: no sideways scroll, "
          "contrast failures, wrapped labels, stuck placeholders, error banners, console errors or outside "
          "requests, missing security headers; self-test catches every planted problem. Passed 2026-11-28 (17 pages, "
@@ -829,7 +875,9 @@ TECHNICAL = [
         "rollbacks, tested in PGlite, run by the owner in the Supabase SQL Editor.",
         "Test: npm run dev on localhost:3000; npm run lint; npm test; npm run check:ui (builds a copy against "
         "made-up data; never next build in the project while the dev server runs; --webkit for Safari's engine).",
-        f"After database or function changes: npm run deploy:functions and npm run check:setup {SITE}.",
+        f"After database or function changes: run the migration in the SQL Editor, then npm run deploy (checks "
+        f"the database version, deploys save-recipe, checks its version, offers to push), and npm run check:setup {SITE}.",
+        "Backups: .github/workflows/backup.yml weekly (artifact kept 90 days); npm run restore -- <folder> --book <book>.",
         "Deploy: the owner commits and pushes to main; Vercel deploys. AI agents change local files only.",
         "Environment: Vercel and .env.local hold the public Supabase URL and key; Supabase secrets hold WRITE_KEY.",
         "Specifications: edit scripts/specs/spec_content.py, then python3 scripts/specs/build_specs.py.",

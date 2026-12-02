@@ -78,6 +78,9 @@ export default function RecipeView({ recipe, book }: { recipe: Recipe; book: Boo
                   Edit Recipe
                 </Link>
                 <MarkCooked id={recipe.id} />
+                <Link href={path(`/recipe/${recipe.slug}/versions`)} className="block px-4 py-3 text-body hover:bg-field">
+                  Earlier Versions
+                </Link>
               </EditOnly>
               <CopyToBook recipeId={recipe.id} />
             </div>

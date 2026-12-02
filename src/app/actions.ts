@@ -7,10 +7,13 @@ import type { Meal } from "@/lib/plan";
 import { FetchError, decodeText, safeFetch } from "@/lib/safeFetch";
 import { recipePayload } from "@/lib/payload";
 import { getRecipeById } from "@/lib/recipes";
+import { listVersions } from "@/lib/versions";
 import { type WebRecipe, recipeFromHtml } from "@/lib/schemaRecipe";
 import { FAVORITE } from "@/lib/book";
 import { BOOKS, type BookId, isBook } from "@/lib/books";
 import { WriteError, callSaveRecipe, flagCookie, keyCookie } from "@/lib/write";
+
+export type SaveProblem = { at: string; action: string; status: number; message: string };
 
 export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -23,6 +26,9 @@ const cookieBase = {
 };
 
 function failure(e: unknown): { ok: false; error: string } {
+  // Also in the website's own logs (Vercel → the project → Logs), for failures that never reached
+  // save-recipe, which records the rest (Account → Recent problems).
+  console.error("save failed:", e instanceof Error ? e.message : e);
   return { ok: false, error: e instanceof WriteError ? e.message : "Something went wrong. Please try again." };
 }
 
@@ -124,6 +130,59 @@ export async function deleteCategory(book: BookId, id: string, moveTo: string): 
     const { moved } = await callSaveRecipe<{ moved: number }>({ action: "category-delete", id, moveTo }, who(book));
     refreshBook(book);
     return { ok: true, moved };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+// ---- Undo and earlier versions (migration 007)
+
+// Brings back a recipe that was just deleted.
+export async function undeleteRecipe(book: BookId, id: string): Promise<ActionResult<{ slug: string }>> {
+  try {
+    const { recipe } = await callSaveRecipe<{ recipe: { slug: string } }>({ action: "undelete", id }, who(book));
+    refreshBook(book);
+    return { ok: true, slug: recipe.slug };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+// Puts an earlier version of a recipe back; the copy it replaces becomes an earlier version itself.
+export async function restoreVersion(book: BookId, versionId: string): Promise<ActionResult<{ slug: string }>> {
+  try {
+    const { recipe } = await callSaveRecipe<{ recipe: { slug: string } }>({ action: "version-restore", versionId }, who(book));
+    refreshBook(book);
+    return { ok: true, slug: recipe.slug };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+// Undo for Save: puts back the newest earlier version of the recipe.
+export async function undoLastSave(book: BookId, recipeId: string): Promise<ActionResult<{ slug: string }>> {
+  if (!isBook(book)) return { ok: false, error: "Unknown book." };
+  const [latest] = await listVersions(book, recipeId, 1);
+  if (!latest) return { ok: false, error: "There's no earlier version to go back to." };
+  return restoreVersion(book, latest.id);
+}
+
+// Brings back a category that was just deleted, and moves its recipes back.
+export async function undeleteCategory(book: BookId, id: string): Promise<ActionResult<{ movedBack: number }>> {
+  try {
+    const { movedBack } = await callSaveRecipe<{ movedBack: number }>({ action: "category-undelete", id }, who(book));
+    refreshBook(book);
+    return { ok: true, movedBack };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+// This book's recent failed saves, as save-recipe recorded them (Account, unlocked devices).
+export async function recentProblems(book: BookId): Promise<ActionResult<{ problems: SaveProblem[] }>> {
+  try {
+    const { errors } = await callSaveRecipe<{ errors: SaveProblem[] }>({ action: "errors" }, who(book));
+    return { ok: true, problems: errors ?? [] };
   } catch (e) {
     return failure(e);
   }

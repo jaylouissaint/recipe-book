@@ -1,0 +1,37 @@
+# Weekly backup of both recipe books (docs/HANDOFF.md "Backups"): recipes, earlier versions,
+# categories, groceries, the week plan and every photo, kept as a download on this run for 90 days.
+# Reads with the public key only. Needs the same repository secrets as keep-supabase-awake.yml:
+# SUPABASE_URL and SUPABASE_ANON_KEY. To get one: GitHub -> Actions -> Weekly backup -> a run ->
+# Artifacts. Run it now with "Run workflow".
+name: Weekly backup
+
+on:
+  schedule:
+    - cron: "23 9 * * 0" # Sundays, 09:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Back up
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: node scripts/backup.mjs "recipe-book-backup"
+      - name: Date
+        id: date
+        run: echo "today=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recipe-book-backup-${{ steps.date.outputs.today }}
+          path: recipe-book-backup
+          retention-days: 90
+          if-no-files-found: error

@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { deleteCategory, reorderCategories, saveCategory } from "@/app/actions";
+import { deleteCategory, reorderCategories, saveCategory, undeleteCategory } from "@/app/actions";
 import { CATEGORY_COLORS, type Category, MAX_CATEGORIES, tabClass } from "@/lib/book";
 import { useBook } from "./BookContext";
 import { useUnlocked } from "./EditOnly";
-import { BusyLabel, useSaved } from "./Feedback";
+import { BusyLabel, Spinner, useSaved } from "./Feedback";
 import { CheckIcon, GripIcon, PencilIcon, TrashIcon } from "./Icons";
 
 // Settings → Categories (migration 006): this book's categories, in the order of the book's side
@@ -25,6 +25,10 @@ export default function CategoriesEditor({ counts }: { counts: Record<string, nu
   const [announce, setAnnounce] = useState("");
   const [busy, startBusy] = useTransition();
   const [orderSaved, flashOrder] = useSaved();
+  // What's being saved, so a slow save of the order says so.
+  const [saving, setSaving] = useState<"order" | "undo" | null>(null);
+  // The category just deleted, offered back with Undo until the next change (migration 007).
+  const [undo, setUndo] = useState<{ id: string; name: string; to: string; moved: number } | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
   const rows = useRef(new Map<string, HTMLLIElement>());
   const before = useRef<Category[]>(categories);
@@ -44,16 +48,23 @@ export default function CategoriesEditor({ counts }: { counts: Record<string, nu
   const recipes = (n: number) => `${n} ${n === 1 ? "recipe" : "recipes"}`;
   const nameOf = (id: string) => list.find((c) => c.id === id)?.name ?? "";
 
-  function run(task: () => Promise<{ ok: true } | { ok: false; error: string }>, after?: () => void) {
+  function run<R extends { ok: true } | { ok: false; error: string }>(
+    task: () => Promise<R>,
+    after?: (result: Extract<R, { ok: true }>) => void,
+    what: "order" | "undo" | null = null,
+  ) {
     setError("");
+    if (what !== "undo") setUndo(null);
+    setSaving(what);
     startBusy(async () => {
       const result = await task();
+      setSaving(null);
       if (!result.ok) {
         setError(result.error);
         return;
       }
       // The action's revalidatePath already sends back the refreshed page; no second refresh.
-      after?.();
+      after?.(result as Extract<R, { ok: true }>);
     });
   }
 
@@ -68,6 +79,7 @@ export default function CategoriesEditor({ counts }: { counts: Record<string, nu
         return result;
       },
       flashOrder,
+      "order",
     );
   }
 
@@ -159,7 +171,20 @@ export default function CategoriesEditor({ counts }: { counts: Record<string, nu
 
   function submitDelete() {
     if (!deleting) return;
-    run(() => deleteCategory(book, deleting.id, deleting.moveTo), () => setDeleting(null));
+    const gone = { id: deleting.id, name: nameOf(deleting.id), to: nameOf(deleting.moveTo) };
+    run(
+      () => deleteCategory(book, deleting.id, deleting.moveTo),
+      ({ moved }) => {
+        setDeleting(null);
+        setUndo({ ...gone, moved });
+      },
+    );
+  }
+
+  function undoDelete() {
+    if (!undo) return;
+    const { id } = undo;
+    run(() => undeleteCategory(book, id), () => setUndo(null), "undo");
   }
 
   const form = (title: string, submit: string) =>
@@ -219,7 +244,12 @@ export default function CategoriesEditor({ counts }: { counts: Record<string, nu
           </h2>
           <p className="text-body text-muted">
             For {bookName}, in the book’s order.{" "}
-            {orderSaved ? (
+            {busy && saving === "order" ? (
+              <span role="status" className="inline-flex items-center gap-1 align-bottom font-medium text-fg">
+                <Spinner />
+                Saving order…
+              </span>
+            ) : orderSaved ? (
               <span role="status" className="inline-flex items-center gap-1 align-bottom font-medium text-fg">
                 <CheckIcon className="size-4" />
                 Order saved
@@ -251,6 +281,16 @@ export default function CategoriesEditor({ counts }: { counts: Record<string, nu
 
       {editing && !editing.id && <div className="mt-4">{form("New Category", "Add Category")}</div>}
 
+      {undo && (
+        <div role="status" className="slide-in mt-4 flex flex-wrap items-center justify-between gap-3 rounded-inner bg-field px-4 py-3">
+          <p className="text-body">
+            Deleted {undo.name}.{undo.moved > 0 && ` Its ${recipes(undo.moved)} ${undo.moved === 1 ? "is" : "are"} in ${undo.to} now.`}
+          </p>
+          <button type="button" onClick={undoDelete} disabled={busy} aria-busy={busy} className="btn btn-secondary">
+            <BusyLabel busy={busy} busyText="Undoing…">Undo</BusyLabel>
+          </button>
+        </div>
+      )}
       {error && (
         <p role="alert" className="mt-4 text-sm text-cover">
           {error}

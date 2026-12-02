@@ -11,6 +11,7 @@ const SECTIONS = [
   { id: "adding", title: "Adding recipes" },
   { id: "pencil", title: "Writing with the Apple Pencil" },
   { id: "categories", title: "Categories" },
+  { id: "undo", title: "Undo and earlier versions" },
   { id: "cooking", title: "Cooking" },
   { id: "week", title: "The week and groceries" },
   { id: "books", title: "Two books and write keys" },
@@ -105,6 +106,18 @@ export default async function Help({ params }: { params: Promise<{ book: string 
 
       <Section {...SECTIONS[3]}>
         <p>
+          After you save changes to a recipe, a strip at the top says <strong>Changes saved</strong> with{" "}
+          <strong>Undo</strong>, which puts it back how it was. Deleting a recipe or a category offers Undo the same way.
+        </p>
+        <p>
+          Each recipe keeps its last 5 earlier versions. Open the recipe&apos;s menu (☰) and choose{" "}
+          <strong>Earlier Versions</strong> to see what changed and when, look at any of them, and{" "}
+          <strong>Restore</strong> one. Restoring can be undone too. All of this needs the book&apos;s write key.
+        </p>
+      </Section>
+
+      <Section {...SECTIONS[4]}>
+        <p>
           <strong>Servings.</strong> − and + on the Servings box rescale the ingredients with kitchen fractions. Add to
           Groceries and Start Cooking use the scaled amounts.
         </p>
@@ -116,7 +129,7 @@ export default async function Help({ params }: { params: Promise<{ book: string 
         <p>Home picks up where you left off: the step you stopped at, or the last recipe you opened, on this device.</p>
       </Section>
 
-      <Section {...SECTIONS[4]}>
+      <Section {...SECTIONS[5]}>
         <p>
           <strong>This week</strong> on Home holds today and the next six days. + Add puts a recipe (with how many it
           should serve) or a note on a day. Add the Week to Groceries adds every planned recipe&apos;s ingredients, one
@@ -129,7 +142,7 @@ export default async function Help({ params }: { params: Promise<{ book: string 
         </p>
       </Section>
 
-      <Section {...SECTIONS[5]}>
+      <Section {...SECTIONS[6]}>
         <p>
           The round badge at the top right, with the book&apos;s initial, opens the book menu: switch to {other},
           Account, Settings and How to Use. Each book has its own recipes, groceries and week. In Account,{" "}
@@ -142,7 +155,7 @@ export default async function Help({ params }: { params: Promise<{ book: string 
         </p>
       </Section>
 
-      <Section {...SECTIONS[6]}>
+      <Section {...SECTIONS[7]}>
         <p>
           In Safari, tap Share, then Add to Home Screen. The book opens full screen like an app, with its own name and
           icon; each book can have its own shortcut. The Home Screen app keeps its own storage, so unlock editing once
