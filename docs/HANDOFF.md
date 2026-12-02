@@ -65,7 +65,7 @@ Run each migration only once. A second run stops with an error like "column auth
 - 005_last_cooked: run 2026-10-30 (when each recipe was last cooked).
 - 002_meal_plan: run 2026-10-29, with save-recipe redeployed (gains `plan-add` and `plan-remove`). Checked: the table reads with the public key, and Home's week is in use.
 - 006_categories: run 2026-11-30.
-- 007_undo_and_versions: written 2026-12-01, not run yet.
+- 007_undo_and_versions: run 2026-12-01.
 
 ## Decisions (don't reopen these)
 - **Website only** (2026-10-29; a native iPad app was planned on 2026-10-24). The app was prototyped in the iPad Simulator (reading, writing with Scribble and PencilKit, the flip-through book) and dropped: the website on the iPad Home Screen, with Scribble and Pencil page mode, does what's needed. Its code is in git history: `git show bff8a2e:ios/` (the last commit with `ios/`).
@@ -263,7 +263,7 @@ Run each migration only once. A second run stops with an error like "column auth
   - **Recipe page on iPad:** its sticky header stops under the pill, and the pinned ingredients moved down to match.
   - **Checks:** lint, the 35 tests, the build and `check:ui --webkit` (168 page views with /account added, 0 failures) passed. A scratch test saw the menu open on iPad, phone and sidebar, Escape close it, Account open, and Switch to Jay's Recipes land on /jay with a "J" badge.
 
-- **2026-12-01: backups, deploy order, undo and earlier versions** (not deployed; migration 007):
+- **2026-12-01: backups, deploy order, undo and earlier versions** (migration 007 run 2026-12-01; save-recipe and the site not yet deployed):
   - **Backups:** weekly GitHub Action and `npm run restore` (see "Backups").
   - **Deploy order:** `npm run deploy`, version numbers, and the notice on unlocked devices (see "Deploying").
   - **Earlier versions:** every save through save-recipe first keeps the recipe as it was (`recipe_versions`, the last 5, skipped when nothing changed). A recipe's menu → **Earlier Versions** (unlocked) lists them, newest first, with what changed after each ("Ingredients, Notes", "Starred") and **Show this version**. **Restore** puts one back, keeps today's address, and keeps the replaced copy, so it can be undone.
@@ -274,7 +274,7 @@ Run each migration only once. A second run stops with an error like "column auth
   - **Checks:** lint, the 39 tests (4 new for the change descriptions), the build and `check:ui --webkit` (200 page views, 0 failures; the versions pages and both Undo banners added, with made-up versions) passed. 007 and its rollback were run in a stand-in Postgres (PGlite) with made-up data: last 5 kept, identical saves skipped, restore keeps the address and can be undone, the other book is refused, category undo puts back the order and only the recipes still moved, the public key can't call any write function or read the error log. WebKit scratch tests with a pretend save-recipe: Saving order…, category Undo, recipe delete Undo, save Undo, Restore, Recent Problems, and the notice (shown when unlocked, not when read-only). The backup and restore scripts ran against the made-up server (a missing photo uploaded again, wrong key and wrong book refused), and `npm run deploy` with a pretend `supabase` command (stops at an old database, doesn't push with uncommitted changes). Not tested: the real database, the deployed function, and the GitHub Action itself.
 
 ## Next
-1. **Deploy categories and undo:** run `007_undo_and_versions.sql` in the SQL Editor, commit, then `npm run deploy` (it deploys save-recipe and offers to push). Then GitHub → Actions → **Weekly backup → Run workflow** once, and check the run has an artifact. On the iPad: add a category, drag it with a finger, delete it and Undo; edit a recipe and Undo; open Earlier Versions.
+1. **Deploy categories and undo:** migration 007 ran 2026-12-01; commit, then `npm run deploy` (it deploys save-recipe and offers to push). Then GitHub → Actions → **Weekly backup → Run workflow** once, and check the run has an artifact. On the iPad: add a category, drag it with a finger, delete it and Undo; edit a recipe and Undo; open Earlier Versions.
 2. **After deploying the UI batches:** the iPad checks listed above.
 3. **Try a real copy:** with both books unlocked on one device, a recipe's menu → "Copy to Jay's Recipes".
 

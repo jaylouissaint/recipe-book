@@ -238,7 +238,7 @@ FUNCTIONAL = [
      "so it can be undone. Before 007 runs, saving still works and Undo says the database needs the update.",
      "Edit a recipe's notes and save, then Undo: the old notes are back. Delete a recipe, then Undo: it opens "
      "again. Delete a category with two recipes, then Undo: it is back in its place with both recipes.",
-     "Built 2026-12-01, not deployed (needs migration 007 and save-recipe version 7). Checked in PGlite, "
+     "Built 2026-12-01; migration 007 run 2026-12-01, save-recipe and the site not yet deployed. Checked in PGlite, "
      "npm run check:ui and WebKit scratch tests against a pretend save-recipe (made-up data)."),
     ("req", "FR-VIEW-001", "Recipe view",
      "Back, share and menu at the top; the cover photo shown whole at its own shape (never cropped); the title "
@@ -518,7 +518,7 @@ FUNCTIONAL = [
     ("p", "Change log, 2026-12-01 (v2.4): undo and earlier versions (FR-LIB-004, migration 007); “Saving order…” "
           "while categories save, and a dropped row keeps its place; server version checks, npm run deploy and "
           "Recent Problems (FR-UX-007); a weekly backup (GitHub Action, kept 90 days) and npm run restore. "
-          "Not deployed yet."),
+          "Migration 007 run 2026-12-01; save-recipe and the site not yet deployed."),
     ("p", "Queued (not scheduled): optionally a custom book cover; "
           "after deploying the UI batches, the iPad checks in docs/HANDOFF.md."),
 
@@ -707,7 +707,7 @@ TECHNICAL = [
     ("p", "Migrations: 000_initial_schema (run 2026-10-24), 001_redesign_fields_and_groceries (run 2026-10-28), "
           "002_meal_plan (run 2026-10-29), 003_live_updates (adds recipes, grocery_items and meal_plan to the "
           "supabase_realtime publication; to run), 004_books, 005_last_cooked, 006_categories (run 2026-11-30), "
-          "007_undo_and_versions (schema_version() = 7, versions, undo, save errors, backup restore; to run). "
+          "007_undo_and_versions (schema_version() = 7, versions, undo, save errors, backup restore; run 2026-12-01). "
           "Each has a rollback and was tested in PGlite first."),
     ("h2", "5.1 save_recipe(payload)"),
     ("p", "Takes the whole recipe as camelCase JSON, upserts it and replaces its groups and steps in one "
